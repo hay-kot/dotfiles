@@ -9,6 +9,8 @@
 "brew:hugo" = "latest"
 "brew:mailpit" = "latest"
 "brew:vhs" = "latest"
+"brew:xcodegen" = "latest"
+"brew:glslang" = "latest"
 
 "brew-cask:aldente" = "latest"
 "brew-cask:autodesk-fusion" = "latest"
@@ -27,8 +29,27 @@
 "brew-cask:transmit" = "latest"
 "brew-cask:zwift" = "latest"
 
+# nxnative runs third-party build scripts against prod.keys, so the checkout is
+# pinned to a commit that was read before it was trusted. To upgrade, review
+# `git log <old>..<new>` in the checkout, then bump ref. Pick a commit at least
+# 3 days old to match minimum_release_age.
+[bootstrap.repos]
+"~/code/repos/nxnative" = { url = "https://github.com/seedds/nxnative.git", ref = "67495b458f15222589b4e957eafb99cc08de2b1e" }
+
 # ---------------------------------------------------------
 # Tasks
+
+[tasks."nxnative:setup"]
+description = "Install nxnative's Metal toolchain and Python venv (run after bootstrap clones it)"
+# The venv lives outside the checkout: nxnative's .gitignore does not cover
+# .venv, and an untracked file makes `mise bootstrap repos apply` refuse to
+# move the checkout. uv (not the README's global pip) keeps exclude-newer.
+run = """
+set -euo pipefail
+xcodebuild -downloadComponent MetalToolchain
+uv venv --allow-existing ~/.local/share/nxnative/venv --python 3.15
+uv pip install --python ~/.local/share/nxnative/venv lz4 "capstone>=5,<6" fonttools nsz zbic
+"""
 
 [tasks.mmdot]
 # @personal only — grafana's machine never renders homelab ssh config / env secrets

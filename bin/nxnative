@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# nxnative - run nxnative's packing script with its venv.
+# Checkout and venv come from mise.personal.toml ([bootstrap.repos], nxnative:setup).
+#
+# Usage:
+#   nxnative                 # pick .nup files in $NXNATIVE_GAMES_DIR (default ~/Games) and build them
+#   nxnative <args...>       # pass args straight to build_ipa_from_nsp.py
+
+set -euo pipefail
+
+readonly CHECKOUT="$HOME/code/repos/nxnative"
+readonly PYTHON="$HOME/.local/share/nxnative/venv/bin/python"
+readonly GAMES_DIR="${NXNATIVE_GAMES_DIR:-$HOME/Games}"
+
+build() {
+  "$PYTHON" "$CHECKOUT/scripts/build_ipa_from_nsp.py" "$@"
+}
+
+pick_and_build() {
+  if ! command -v gum >/dev/null; then
+    echo "nxnative: gum is not installed" >&2
+    exit 1
+  fi
+
+  local nups=()
+  local f
+  shopt -s nullglob
+  for f in "$GAMES_DIR"/*.nup; do
+    nups+=("$(basename "$f")")
+  done
+  shopt -u nullglob
+
+  if ((${#nups[@]} == 0)); then
+    echo "nxnative: no .nup files in $GAMES_DIR" >&2
+    exit 1
+  fi
+
+  # gum's multi-select toggles with tab or x (not space), and Enter with
+  # nothing toggled returns an empty selection with status 0.
+  local preselect=()
+  ((${#nups[@]} == 1)) && preselect=(--selected "${nups[0]}")
+
+  local selected
+  selected=$(gum choose --no-limit "${preselect[@]}" \
+    --header "Games to build (tab or x to select, enter to build):" "${nups[@]}") || {
+    echo "nxnative: cancelled" >&2
+    exit 130
+  }
+  if [[ -z "$selected" ]]; then
+    echo "nxnative: nothing selected; press tab or x on a game before enter" >&2
+    exit 1
+  fi
+
+  local platform
+  platform=$(gum choose --header "Build for:" "mac-app" "ios") || {
+    echo "nxnative: cancelled" >&2
+    exit 130
+  }
+
+  local failed=() built=() name
+  while IFS= read -r name; do
+    gum style --bold --foreground 212 "==> $name ($platform)"
+    if build "$GAMES_DIR/$name" --platform "$platform"; then
+      built+=("$name")
+    else
+      failed+=("$name")
+    fi
+  done <<<"$selected"
+
+  echo
+  for name in "${built[@]}"; do gum style --foreground 2 "built:  $name"; done
+  for name in "${failed[@]}"; do gum style --foreground 1 "failed: $name"; done
+  ((${#failed[@]} == 0))
+}
+
+if [[ ! -x "$PYTHON" ]]; then
+  echo "nxnative: no venv at $PYTHON; run 'mise run nxnative:setup' in the dotfiles repo" >&2
+  exit 1
+fi
+
+if (($# == 0)); then
+  pick_and_build
+else
+  exec "$PYTHON" "$CHECKOUT/scripts/build_ipa_from_nsp.py" "$@"
+fi

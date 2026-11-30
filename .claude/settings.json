@@ -7,7 +7,7 @@
   "syncClaudeAiSkills": false,
   "env": {
     "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
-    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "0",
     "EDITOR": "nvim",
     "CLAUDE_CODE_SCROLL_SPEED": "3"
   },
@@ -158,17 +158,18 @@
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    }
+  },
   "tui": "fullscreen",
+  "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
   "gitAttribution": false,
   "feedbackSurveyState": {
     "lastShownTime": 1754268608812
-  },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "medium"
-    }
   }
 }
