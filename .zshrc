@@ -1,32 +1,56 @@
-# ============================================================================
-# Auto Init Plugin Manager
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
-[ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
-[ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
-source "${ZINIT_HOME}/zinit.zsh"
-
-zinit light zsh-users/zsh-syntax-highlighting # syntax highlighting
-zinit light zsh-users/zsh-completions         # completions
-zinit light zsh-users/zsh-autosuggestions     # auto-suggest history
-zinit light Aloxaf/fzf-tab                    # fzf tab completion
-
-# End ========================================================================
-
-fpath=(~/.zsh/completions $fpath)
-autoload -Uz compinit
-if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
-  compinit
-  zcompile ${ZDOTDIR:-$HOME}/.zcompdump
+# Launchers (Hive Desktop, tmux popups, editors) run `zsh -lic 'cmd'` to pick up
+# the environment this file sets. They never reach a prompt, so skip the line
+# editor setup (plugins, completions, prompt, key bindings): it costs ~200ms
+# before the command even starts.
+if [[ -n $ZSH_EXECUTION_STRING ]]; then
+  ZSH_COMMAND_ONLY=1
 else
-  compinit -C
+  ZSH_COMMAND_ONLY=0
 fi
 
-zinit cdreplay -q
+if (( ! ZSH_COMMAND_ONLY )); then
+  # ==========================================================================
+  # Auto Init Plugin Manager
+  ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
+  [ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
+  [ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+  source "${ZINIT_HOME}/zinit.zsh"
 
-# up / down arrow history-search
-bindkey '^[[A' history-search-backward
-bindkey '^[[B' history-search-forward
-bindkey '→' autosuggest-accept
+  fpath=(~/.zsh/completions $fpath)
+
+  _zshrc_compinit() {
+    autoload -Uz compinit
+    # Rebuild the dump at most once a day; otherwise skip the security audit.
+    local -a stale=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh+24))
+    if [[ ! -f ${ZDOTDIR:-$HOME}/.zcompdump ]] || (( $#stale )); then
+      compinit
+      # compinit leaves an up-to-date dump untouched; bump it so the age check passes.
+      touch ${ZDOTDIR:-$HOME}/.zcompdump
+      zcompile ${ZDOTDIR:-$HOME}/.zcompdump
+    else
+      compinit -C
+    fi
+  }
+
+  # Turbo mode: load right after the first prompt draws. Order matters:
+  # compinit before fzf-tab, fzf-tab before the plugins that wrap widgets,
+  # syntax highlighting last. zicdreplay replays the compdef calls made before
+  # compinit ran (mi and scaffold completions below).
+  zinit wait lucid light-mode for \
+      zsh-users/zsh-completions \
+    atinit'_zshrc_compinit; zicdreplay -q' \
+      Aloxaf/fzf-tab \
+    atload'_zsh_autosuggest_start' \
+      zsh-users/zsh-autosuggestions \
+      zsh-users/zsh-syntax-highlighting
+
+  # End ======================================================================
+
+  # up / down arrow history-search
+  bindkey '^[[A' history-search-backward
+  bindkey '^[[B' history-search-forward
+  bindkey '→' autosuggest-accept
+fi
 
 # For zsh with zsh-autosuggestions
 HISTSIZE=20000
@@ -69,6 +93,7 @@ _zsh_history_secret_filter() {
   done
   return 0
 }
+autoload -Uz add-zsh-hook
 add-zsh-hook zshaddhistory _zsh_history_secret_filter
 
 # Dedupe PATH entries across all prepends/appends below
@@ -123,7 +148,7 @@ mac_config() {
       *) export PATH="$PNPM_HOME:$PATH" ;;
     esac
 
-    eval "$(/opt/homebrew/bin/mise activate zsh)"
+    _zshrc_mise_bin=/opt/homebrew/bin/mise
     alias lzd=lazydocker
     alias lg=lazygit
     alias mockmail="mailpit --smtp-auth-accept-any --smtp-auth-allow-insecure"
@@ -140,11 +165,15 @@ else
     # Linux: mise activate does not expose brew host packages; prefix needed
     export PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$PATH"
     if command -v mise >/dev/null 2>&1; then
-        eval "$(mise activate zsh)"
+        _zshrc_mise_bin=${commands[mise]}
     elif [[ -x "$HOME/.local/bin/mise" ]]; then
-        eval "$("$HOME/.local/bin/mise" activate zsh)"
+        _zshrc_mise_bin=$HOME/.local/bin/mise
     fi
 fi
+
+# Shims pick per-project versions each time a tool runs, so tools work before
+# `mise activate` runs (it is deferred below) and in command-only shells.
+path=("${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims" $path)
 
 export DEFAULT_USER="$USER"
 DISABLE_AUTO_TITLE="true"
@@ -344,11 +373,35 @@ k9z() {
   eval "$cmd"
 }
 
-eval "$(starship init zsh)"
+if (( ! ZSH_COMMAND_ONLY )); then
+    eval "$(starship init zsh)"
 
-# Custom Completions
-PROG="scaffold" source $DOTFILES_DIR/files/urfave_completions.zsh
-command -v mi >/dev/null 2>&1 && source <(mi completion zsh)
+    # `mise activate` costs ~100ms in a project (its first hook-env), so run it
+    # after the first prompt. It also must come after everything that edits PATH.
+    if [[ -n $_zshrc_mise_bin ]]; then
+        zinit wait lucid light-mode id-as'mise-activate' \
+            atload'eval "$($_zshrc_mise_bin activate zsh)"' \
+            for zdharma-continuum/null
+    fi
+
+    # Custom Completions. compinit is deferred, so queue compdef calls for the
+    # zicdreplay that runs after it.
+    (( $+functions[compdef] )) || compdef() { zicompdef "$@" }
+    PROG="scaffold" source $DOTFILES_DIR/files/urfave_completions.zsh
+
+    # `mi` resolves to the mise shim, ~70ms per call, so cache its completion
+    # and regenerate it when mise installs a new version.
+    _zshrc_comp_cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions
+    fpath=($_zshrc_comp_cache $fpath)
+    _zshrc_mi_installs=${XDG_DATA_HOME:-$HOME/.local/share}/mise/installs/github-hay-kot-mi
+    if (( $+commands[mi] )) && [[ ! -s $_zshrc_comp_cache/_mi || $_zshrc_mi_installs -nt $_zshrc_comp_cache/_mi ]]; then
+        mkdir -p $_zshrc_comp_cache
+        mi completion zsh >| $_zshrc_comp_cache/_mi
+        # compinit -C only sees completion files listed in the dump.
+        rm -f ${ZDOTDIR:-$HOME}/.zcompdump
+    fi
+    unset _zshrc_comp_cache _zshrc_mi_installs
+fi
 
 # Load system local zshconfig if exists
 [[ -f "$HOME/.zshrc.system" ]] && source "$HOME/.zshrc.system"

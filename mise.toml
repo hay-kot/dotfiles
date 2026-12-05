@@ -3,12 +3,12 @@
 
 [env]
 DOTFILES_DIR = "{{config_root}}"
-# brew packages get no mise shims; tasks need the prefixes on PATH themselves
+# brew packages get no mise shims; tasks need the prefix on PATH themselves.
+# Only this OS's prefix: on macOS /home is an automount, so a /home/linuxbrew
+# entry adds ~10ms to every lookup that reaches it, in every child shell.
 _.path = [
-  "/opt/homebrew/bin",
-  "/opt/homebrew/sbin",
-  "/home/linuxbrew/.linuxbrew/bin",
-  "/home/linuxbrew/.linuxbrew/sbin",
+  "{% if os() == 'macos' %}/opt/homebrew{% else %}/home/linuxbrew/.linuxbrew{% endif %}/bin",
+  "{% if os() == 'macos' %}/opt/homebrew{% else %}/home/linuxbrew/.linuxbrew{% endif %}/sbin",
 ]
 
 # ---------------------------------------------------------
