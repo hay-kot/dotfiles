@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# cache-prune - clear the dev caches that regrow on their own.
+
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+cache-prune - clear dev caches that regrow (Go, uv, pnpm, npm, Playwright MCP)
+
+Usage:
+  cache-prune         # prune every cache
+  cache-prune -n      # show cache sizes, change nothing
+
+Everything removed here downloads or rebuilds on next use. Builds right
+after a run are slower while the Go cache fills again.
+EOF
+}
+
+# Playwright MCP leaves one browser profile per session and never cleans up.
+# Profiles touched recently may belong to a running session, so keep those.
+readonly PLAYWRIGHT_PROFILES="$HOME/Library/Caches/ms-playwright-mcp"
+readonly PLAYWRIGHT_KEEP_DAYS=7
+
+# npm cache clean skips _npx, where npx keeps every package it has run. MCP
+# servers launch from there, so keep recently used entries.
+readonly NPX_CACHE="$HOME/.npm/_npx"
+readonly NPX_KEEP_DAYS=7
+
+dry_run=false
+case "${1:-}" in
+  -n | --dry-run) dry_run=true ;;
+  -h | --help) usage; exit 0 ;;
+  "") ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+size_of() {
+  local total=0 dir
+  for dir in "$@"; do
+    [ -e "$dir" ] && total=$((total + $(du -sk "$dir" 2>/dev/null | cut -f1)))
+  done
+  echo "$((total / 1024))M"
+}
+
+step() {
+  local name=$1 size=$2
+  shift 2
+  if $dry_run; then
+    printf '%-18s %s\n' "$name" "$size"
+    return
+  fi
+  printf '%-18s %s ... ' "$name" "$size"
+  "$@" >/dev/null 2>&1 && echo done || echo failed
+}
+
+prune_npx() {
+  find "$NPX_CACHE" -mindepth 1 -maxdepth 1 -type d -mtime +"$NPX_KEEP_DAYS" -exec rm -rf {} +
+}
+
+prune_playwright_profiles() {
+  find "$PLAYWRIGHT_PROFILES" -mindepth 1 -maxdepth 1 -type d -name 'mcp-chrome-*' \
+    -mtime +"$PLAYWRIGHT_KEEP_DAYS" -exec rm -rf {} +
+}
+
+before=$(df -k "$HOME" | awk 'NR==2 {print $4}')
+
+if have go; then
+  step "go build cache" "$(size_of "$(go env GOCACHE)")" go clean -cache
+fi
+if have uv; then
+  step "uv" "$(size_of "$(uv cache dir)")" uv cache prune
+fi
+if have pnpm; then
+  step "pnpm store" "$(size_of "$(pnpm store path)")" pnpm store prune
+  step "pnpm metadata" "$(size_of "$HOME/Library/Caches/pnpm")" rm -rf "$HOME/Library/Caches/pnpm"
+fi
+if have npm; then
+  step "npm" "$(size_of "$(npm config get cache)/_cacache")" npm cache clean --force
+  [ -d "$NPX_CACHE" ] && step "npx" "$(size_of "$NPX_CACHE")" prune_npx
+fi
+if [ -d "$PLAYWRIGHT_PROFILES" ]; then
+  step "playwright mcp" "$(size_of "$PLAYWRIGHT_PROFILES")" prune_playwright_profiles
+fi
+
+if ! $dry_run; then
+  after=$(df -k "$HOME" | awk 'NR==2 {print $4}')
+  echo "freed $(((after - before) / 1024 / 1024))G"
+fi
