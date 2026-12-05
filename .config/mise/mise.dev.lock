@@ -422,7 +422,7 @@ backend = "npm:yarn"
 specifiers = ["latest"]
 
 [[tools.rust]]
-version = "1.100.0"
+version = "1.100.1"
 backend = "core:rust"
 specifiers = ["latest"]
 
