@@ -9,6 +9,7 @@ node = "26.13.1"
 bun = "latest"
 rust = "latest"
 uv = "0.13.10"
+sccache = "0.20.1"          # shared rust compile cache (~/.cargo/config.toml rustc-wrapper)
 
 # -------------------------------------------------------
 # npm
