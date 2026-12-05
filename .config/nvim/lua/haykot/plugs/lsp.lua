@@ -163,12 +163,6 @@ local function on_lsp_attach(args)
   map("n", "<leader>lx", vim.diagnostic.open_float, "Open diagnostic float")
   map("n", "<leader>lca", vim.lsp.buf.code_action, "Show code actions")
   map("n", "<leader>lr", vim.lsp.buf.rename, "Rename symbol")
-  map("n", "<leader>lf", function()
-    vim.lsp.buf.format({ async = true })
-  end, "Format file")
-  vim.api.nvim_buf_create_user_command(args.buf, "Fmt", function()
-    vim.lsp.buf.format()
-  end, { desc = "Format file" })
 end
 
 return {

@@ -90,7 +90,7 @@ require("lazy").setup({
   -- Lsp Stuff
   require("haykot.plugs.blink"),
   require("haykot.plugs.lsp"),
-  require("haykot.plugs.null-ls"),
+  require("haykot.plugs.conform"),
 
   require("haykot.plugs.dev-icons"),
   require("haykot.plugs.snacks"),
