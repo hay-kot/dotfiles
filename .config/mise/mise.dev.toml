@@ -7,7 +7,7 @@
 go = "1.27.4"
 node = "26.13.1"
 bun = "latest"
-rust = "latest"
+rust = { version = "latest", components = "rust-analyzer" }
 uv = "0.13.10"
 sccache = "0.20.1"          # shared rust compile cache (~/.cargo/config.toml rustc-wrapper)
 
@@ -16,11 +16,23 @@ sccache = "0.20.1"          # shared rust compile cache (~/.cargo/config.toml ru
 
 "npm:prettier" = "latest"
 "npm:eslint" = "latest"
-"npm:typescript" = "latest"
+"npm:typescript" = ["latest", "6.0.3"]  # 6.x for ts_ls: TypeScript 7 ships no tsserver
 "npm:ts-node" = "latest"
 "npm:pnpm" = "latest"
 "npm:yarn" = "latest"
 "npm:@earendil-works/pi-coding-agent" = "1.7.0"
+
+# -------------------------------------------------------
+# Language servers (neovim enables them in lua/haykot/plugs/lsp.lua)
+
+"aqua:LuaLS/lua-language-server" = "3.19.2"
+"aqua:nametake/golangci-lint-langserver" = "0.0.12"
+"npm:pyright" = "1.1.414"
+"npm:bash-language-server" = "5.8.1"
+"npm:yaml-language-server" = "2.0.0"
+"npm:typescript-language-server" = "6.1.0"
+"npm:@vue/language-server" = "3.3.14"
+"npm:vscode-langservers-extracted" = "4.10.0"  # eslint, html, css, json
 
 # -------------------------------------------------------
 # Go
