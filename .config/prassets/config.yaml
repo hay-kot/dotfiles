@@ -30,3 +30,6 @@ repos:
       key: "branch={{ .Branch }}/{{ .File }}"
       usage: "screenshots and screen recordings for one pull request; public, deleted after 30 days"
   github.com/hay-kot/bizkit: *pr-assets
+  github.com/hay-kot/ktrlr: *pr-assets
+  gitea.kotel.app/hay-kot/lifeos: *pr-assets
+  gitea.kotel.app/hay-kot/tally: *pr-assets
