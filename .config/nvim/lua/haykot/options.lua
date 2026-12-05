@@ -2,8 +2,6 @@
 local options = {
   backup = false,                          -- creates a backup file
   clipboard = "unnamedplus",               -- allows neovim to access the system clipboard
-  cmdheight = 2,                           -- more space in the neovim command line for displaying messages
-  completeopt = { "menuone", "noselect" }, -- mostly just for cmp
   conceallevel = 0,                        -- so that `` is visible in markdown files
   fileencoding = "utf-8",                  -- the encoding written to a file
   ignorecase = true,                       -- ignore case in search patterns
@@ -44,7 +42,29 @@ for k, v in pairs(options) do
   vim.opt[k] = v
 end
 
-vim.cmd([[set whichwrap+=<,>,[,],h,l]])
-vim.cmd([[set iskeyword+=-]])
-vim.cmd([[let g:html_no_rendering=1]])
-vim.cmd([[match errorMsg /\s\+$/]])
+vim.opt.whichwrap:append("<,>,[,],h,l")
+vim.g.html_no_rendering = 1
+
+local group = vim.api.nvim_create_augroup("haykot_options", { clear = true })
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = { "css", "scss", "less", "html", "yaml" },
+  callback = function()
+    vim.opt_local.iskeyword:append("-")
+  end,
+})
+
+-- :match is per window, so every window needs its own trailing-whitespace match.
+vim.api.nvim_create_autocmd({ "BufWinEnter", "WinNew" }, {
+  group = group,
+  callback = function()
+    if vim.w.trailing_ws_match then
+      pcall(vim.fn.matchdelete, vim.w.trailing_ws_match)
+      vim.w.trailing_ws_match = nil
+    end
+    if vim.bo.buftype == "" then
+      vim.w.trailing_ws_match = vim.fn.matchadd("ErrorMsg", [[\s\+$]])
+    end
+  end,
+})

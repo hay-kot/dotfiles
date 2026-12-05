@@ -60,24 +60,17 @@ require("lazy").setup({
       vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
       require("auto-session").setup({
-        bypass_session_save_file_types = {
+        bypass_save_filetypes = {
           "",
           "blank",
-          "alpha",
-          "NvimTree",
           "nofile",
           "dapui",
           "dap",
           "DiffReview",
         },
         log_level = "error",
-        auto_session_suppress_dirs = { "~/", "~/code", "~/code/repos", "~/Downloads", "/" },
+        suppressed_dirs = { "~/", "~/code", "~/code/repos", "~/Downloads", "/" },
         pre_save_cmds = { "silent! DiffReviewClose" },
-        pre_restore_cmds = {
-          function()
-            require("haykot.lib.globals").session_restored = true
-          end,
-        },
       })
     end,
   },
@@ -87,11 +80,7 @@ require("lazy").setup({
     config = function()
       vim.o.timeout = true
       vim.o.timeoutlen = 300
-      require("which-key").setup({
-        -- your configuration comes here
-        -- or leave it empty to use the default settings
-        -- refer to the configuration section below
-      })
+      require("which-key").setup({})
     end,
   },
 
@@ -99,7 +88,6 @@ require("lazy").setup({
   require("haykot.plugs.lualine"),
 
   -- Lsp Stuff
-  -- require("haykot.plugs.cmp"),
   require("haykot.plugs.blink"),
   require("haykot.plugs.lsp"),
   require("haykot.plugs.null-ls"),
@@ -107,8 +95,7 @@ require("lazy").setup({
   require("haykot.plugs.dev-icons"),
   require("haykot.plugs.snacks"),
 
-  -- UI Elements for Search and cmd
-  -- Mostly used for the main command bar, not sure if there's anything else I use in this
+  -- Command line and message UI
   {
     "folke/noice.nvim",
     dependencies = { "MunifTanjim/nui.nvim" },
@@ -117,20 +104,10 @@ require("lazy").setup({
         lsp = {
           hover = { enabled = false },
           signature = { enabled = false },
-          -- override markdown rendering so that **cmp** and other plugins use **Treesitter**
-          override = {
-            ["vim.lsp.util.convert_input_to_markdown_lines"] = false,
-            ["vim.lsp.util.stylize_markdown"] = false,
-            ["cmp.entry.get_documentation"] = false,
-          },
         },
-        -- you can enable a preset for easier configuration
         presets = {
-          bottom_search = false, -- use a classic bottom cmdline for search
-          command_palette = true, -- position the cmdline and popupmenu together
-          long_message_to_split = true, -- long messages will be sent to a split
-          inc_rename = false, -- enables an input dialog for inc-rename.nvim
-          lsp_doc_border = false, -- add a border to hover docs and signature help
+          command_palette = true,
+          long_message_to_split = true,
         },
       })
     end,
@@ -151,7 +128,7 @@ require("lazy").setup({
         lsp_semantic_highlights = false,
         textobjects = false,
         dap_debug_keymap = true,
-        icons = false, -- { breakpoint = "🧘", currentpos = "🏃" }, -- set to false to disable
+        icons = false,
       })
 
       -- disable sql colorizer
@@ -169,7 +146,7 @@ require("lazy").setup({
         function()
           vim.api.nvim_command("silent! GoDebug")
         end,
-        desc = "Debug: Set Breakpoint",
+        desc = "Start Go debugger",
       },
     },
   },
@@ -193,21 +170,14 @@ require("lazy").setup({
         function()
           require("gitsigns").stage_hunk()
         end,
-        desc = "stage hunk",
-      },
-      {
-        "<leader>gus",
-        function()
-          require("gitsigns").undo_stage_hunk()
-        end,
-        desc = "undo stage hunk",
+        desc = "stage or unstage hunk",
       },
       {
         "<leader>gt",
         function()
           require("gitsigns").preview_hunk()
         end,
-        desc = "git status",
+        desc = "preview hunk",
       },
     },
   },
@@ -235,21 +205,13 @@ require("lazy").setup({
           -- Change breakpoint icons
           vim.api.nvim_set_hl(0, "DapBreak", { fg = "#e51400" })
           vim.api.nvim_set_hl(0, "DapStop", { fg = "#ffcc00" })
-          local breakpoint_icons = vim.g.have_nerd_font
-              and {
-                Breakpoint = "",
-                BreakpointCondition = "",
-                BreakpointRejected = "",
-                LogPoint = "",
-                Stopped = "",
-              }
-            or {
-              Breakpoint = "●",
-              BreakpointCondition = "⊜",
-              BreakpointRejected = "⊘",
-              LogPoint = "◆",
-              Stopped = "⭔",
-            }
+          local breakpoint_icons = {
+            Breakpoint = "●",
+            BreakpointCondition = "⊜",
+            BreakpointRejected = "⊘",
+            LogPoint = "◆",
+            Stopped = "⭔",
+          }
           for type, icon in pairs(breakpoint_icons) do
             local tp = "Dap" .. type
             local hl = (type == "Stopped") and "DapStop" or "DapBreak"
@@ -259,7 +221,7 @@ require("lazy").setup({
           local onend = function()
             dapui.close()
 
-            -- Need to terminate the session to drop keybindings set by
+            -- go.nvim keeps its debug keymaps until the session is stopped.
             vim.api.nvim_command("silent! GoDebug -s")
           end
 
@@ -282,13 +244,14 @@ require("lazy").setup({
         function()
           require("dapui").toggle()
         end,
+        desc = "Toggle debugger UI",
       },
       {
         "<leader>B",
         function()
           require("dap").toggle_breakpoint()
         end,
-        desc = "Debug: Set Breakpoint",
+        desc = "Toggle breakpoint",
       },
     },
   },

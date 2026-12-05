@@ -8,7 +8,6 @@ vim.api.nvim_create_user_command("ThemeTokyonight", function()
   vim.cmd("colorscheme tokyonight")
 end, { range = false, nargs = 0, desc = "Set the color scheme to tokyonight" })
 
-
 vim.api.nvim_create_user_command("TrimTrailingWhitespace", function()
   local line_count = vim.api.nvim_buf_line_count(0)
 
@@ -93,20 +92,20 @@ end, { range = true, desc = "Align Go struct tags" })
 
 -- Open markdown preview using glow in a floating Snacks terminal
 vim.api.nvim_create_user_command("OpenPreview", function()
-	local file_path = vim.fn.expand("%:p")
-	if vim.bo.filetype ~= "markdown" then
-		vim.notify("OpenPreview only works with markdown files", vim.log.levels.ERROR)
-		return
-	end
+  local file_path = vim.fn.expand("%:p")
+  if vim.bo.filetype ~= "markdown" then
+    vim.notify("OpenPreview only works with markdown files", vim.log.levels.ERROR)
+    return
+  end
 
-	local width = 100
-	Snacks.terminal("glow -p -w " .. width .. " " .. vim.fn.shellescape(file_path), {
-		interactive = true,
-		win = {
-			position = "float",
-			height = 0.9,
-			width = width + 4, -- extra padding for border
-			border = "rounded",
-		},
-	})
+  local width = 100
+  Snacks.terminal("glow -p -w " .. width .. " " .. vim.fn.shellescape(file_path), {
+    interactive = true,
+    win = {
+      position = "float",
+      height = 0.9,
+      width = width + 4, -- extra padding for border
+      border = "rounded",
+    },
+  })
 end, { desc = "Open markdown preview with glow" })

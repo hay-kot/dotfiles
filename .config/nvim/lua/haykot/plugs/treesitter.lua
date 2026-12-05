@@ -54,8 +54,9 @@ return {
       group = vim.api.nvim_create_augroup("treesitter", { clear = true }),
       pattern = "*",
       callback = function(args)
-        pcall(vim.treesitter.start, args.buf)
-        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        if pcall(vim.treesitter.start, args.buf) then
+          vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
       end,
     })
   end,

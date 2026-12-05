@@ -8,8 +8,8 @@ vim.g.maplocalleader = " "
 
 local M = {}
 
-local function bind(op, outer_opts)
-  outer_opts = outer_opts or { noremap = true, silent = true }
+local function bind(op)
+  local outer_opts = { silent = true }
   return function(lhs, rhs, opts)
     opts = vim.tbl_extend("force", outer_opts, opts or {})
     vim.keymap.set(op, lhs, rhs, opts)
@@ -17,7 +17,6 @@ local function bind(op, outer_opts)
 end
 
 M.keymap = keymap
-M.nmap = bind("n", { noremap = false })
 M.nnoremap = bind("n")
 M.vnoremap = bind("v")
 M.xnoremap = bind("x")
@@ -26,10 +25,6 @@ M.inoremap = bind("i")
 -- "D+char" to delete until char backward
 M.nnoremap("D", "dT")
 
--- Close Buffers
---[[ Disabled and instead using folke/snacks.nvim
-M.nnoremap("<leader>q", ":bd<CR>", { desc = "close buffer" })
---]]
 M.nnoremap("<leader>Q", ":bd<CR>", { desc = "close buffer and split" })
 M.nnoremap("vab", "ggVG", { desc = "select all buffer contents" })
 
@@ -59,15 +54,9 @@ M.xnoremap("K", ":move '<-2<CR>gv-gv")
 M.xnoremap("<A-j>", ":move '>+1<CR>gv-gv")
 M.xnoremap("<A-k>", ":move '<-2<CR>gv-gv")
 
--- Reload Config
-M.nnoremap("<leader>sv", ":source ~/.config/nvim/init.lua<CR>")
-
 -- Center Buffer
 M.nnoremap("<C-d>", "<C-d>zz")
 M.nnoremap("<C-u>", "<C-u>zz")
-
--- Hide search highlight
-M.nnoremap("<leader>/", ":noh<cr>")
 
 -- Keeps the cursor in the same place when pulling next line up
 M.nnoremap("J", "mzJ`z")
@@ -79,52 +68,24 @@ M.nnoremap("N", "Nzzzv")
 -- Keep Paste over from yanking to nvim register
 M.xnoremap("<leader>p", '"_dP')
 
--- Wrap current line at 100 characters
 M.nnoremap("<leader>wl", function()
-  local line = vim.api.nvim_get_current_line()
-  local number = vim.api.nvim_win_get_cursor(0)[1]
+  -- gw instead of gq: gq goes through formatexpr, which an LSP client replaces.
+  local textwidth = vim.bo.textwidth
+  vim.bo.textwidth = 100
+  vim.cmd("normal! gww")
+  vim.bo.textwidth = textwidth
+end, { desc = "wrap current line at 100 columns" })
 
-  if vim.fn.len(line) < 100 then
-    return
-  end
-
-  local lines = {}
-
-  local indent = string.match(line, "^%s*")
-  if vim.fn.len(indent) > 0 then
-    -- remove 1 indent form the line for some reason
-    indent = string.sub(indent, 1, vim.fn.len(indent) - 1)
-  end
-  print(vim.fn.len(indent))
-  local current_string = indent
-  local words = vim.fn.split(line, " ")
-
-  for _, word in ipairs(words) do
-    if vim.fn.len(word) + vim.fn.len(current_string) + 1 > 100 then
-      current_string = string.gsub(current_string, "%s+$", "")
-      table.insert(lines, current_string)
-      current_string = indent
-    end
-
-    current_string = current_string .. " " .. word
-  end
-
-  -- Ensure last string is added
-  table.insert(lines, current_string)
-
-  vim.api.nvim_buf_set_lines(0, number - 1, number, false, lines)
-end)
-
-vim.keymap.set("n", "<leader>cf", function()
+M.nnoremap("<leader>cf", function()
   local filepath = vim.fn.expand("%:p")
   if filepath == "" then
-    print("No file currently open")
+    vim.notify("No file currently open", vim.log.levels.WARN)
     return
   end
 
-  local cmd = string.format([[osascript -e 'set the clipboard to POSIX file "%s"']], filepath)
-  vim.fn.system(cmd)
-  print("File copied to clipboard: " .. vim.fn.expand("%:t"))
-end, { desc = "Copy current file to clipboard" })
+  local applescript_path = filepath:gsub("\\", "\\\\"):gsub('"', '\\"')
+  vim.system({ "osascript", "-e", ('set the clipboard to POSIX file "%s"'):format(applescript_path) })
+  vim.notify("File copied to clipboard: " .. vim.fn.expand("%:t"))
+end, { desc = "copy current file to clipboard" })
 
 return M

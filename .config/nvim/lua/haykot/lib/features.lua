@@ -13,7 +13,7 @@ local function is_feature_enabled(feature_name, default_value)
   return env_value == "true" or env_value == "1" or env_value == "yes"
 end
 
-M = {
+local M = {
   env = get_env,
   enabled = is_feature_enabled,
 }

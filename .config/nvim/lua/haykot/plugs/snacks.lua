@@ -13,9 +13,6 @@ return {
       },
       auto_close = true,
     },
-    -- your configuration comes here
-    -- or leave it empty to use the default settings
-    -- refer to the configuration section below
     input = { enabled = true },
     bigfile = { enabled = true },
     quickfile = { enabled = true },
@@ -67,7 +64,7 @@ return {
       function()
         Snacks.terminal.toggle()
       end,
-      desc = "resume last picker",
+      desc = "toggle terminal",
     },
     {
       "<leader>lt",
@@ -81,7 +78,7 @@ return {
           })
         end
       end,
-      desc = "resume last picker",
+      desc = "toggle terminal in file's directory",
     },
     {
       "<leader>ee",
@@ -114,7 +111,7 @@ return {
       function()
         Snacks.picker.jumps()
       end,
-      desc = "search just list",
+      desc = "find in jump list",
     },
     {
       "<leader>fr",
@@ -149,7 +146,7 @@ return {
       function()
         Snacks.picker.diagnostics()
       end,
-      desc = "find trouble results",
+      desc = "find diagnostics",
     },
     {
       "<leader>fg",
@@ -170,7 +167,7 @@ return {
       function()
         Snacks.picker.pickers()
       end,
-      desc = "find changed files",
+      desc = "find pickers",
     },
 
     {
