@@ -358,27 +358,27 @@ backend = "go:github.com/twpayne/go-jsonstruct/v3/cmd/gojsonstruct"
 specifiers = ["v3.4.0"]
 
 [[tools."go:golang.org/x/perf/cmd/benchstat"]]
-version = "0.0.0-20261009192801-be2c69fb417e"
+version = "0.0.0-20261117185222-4febdb082b2c"
 backend = "go:golang.org/x/perf/cmd/benchstat"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/cmd/callgraph"]]
-version = "0.52.0"
+version = "0.53.0"
 backend = "go:golang.org/x/tools/cmd/callgraph"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/cmd/deadcode"]]
-version = "0.52.0"
+version = "0.53.0"
 backend = "go:golang.org/x/tools/cmd/deadcode"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/cmd/goimports"]]
-version = "0.52.0"
+version = "0.53.0"
 backend = "go:golang.org/x/tools/cmd/goimports"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/cmd/gonew"]]
-version = "0.52.0"
+version = "0.53.0"
 backend = "go:golang.org/x/tools/cmd/gonew"
 specifiers = ["latest"]
 
@@ -388,7 +388,7 @@ backend = "go:golang.org/x/tools/gopls"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/vuln/cmd/govulncheck"]]
-version = "1.9.0"
+version = "1.10.0"
 backend = "go:golang.org/x/vuln/cmd/govulncheck"
 specifiers = ["latest"]
 
@@ -422,12 +422,12 @@ backend = "npm:bash-language-server"
 specifiers = ["5.8.1"]
 
 [[tools."npm:eslint"]]
-version = "10.15.0"
+version = "10.16.0"
 backend = "npm:eslint"
 specifiers = ["latest"]
 
 [[tools."npm:pnpm"]]
-version = "12.24.0"
+version = "12.26.0"
 backend = "npm:pnpm"
 specifiers = ["latest"]
 
