@@ -251,14 +251,14 @@ url_api = "https://api.github.com/repos/mvdan/gofumpt/releases/assets/549473536"
 provenance = "github-attestations"
 
 [[tools."github:nektos/act"]]
-version = "0.2.98"
+version = "0.2.99"
 backend = "github:nektos/act"
-specifiers = ["v0.2.98"]
+specifiers = ["v0.2.99"]
 
 [tools."github:nektos/act"."platforms.macos-arm64"]
-checksum = "sha256:14477d7e076b12a885c54301beff2b524a905e4238a2b3ec9b3d1fd0efdc100f"
-url = "https://github.com/nektos/act/releases/download/v0.2.98/act_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/nektos/act/releases/assets/753293523"
+checksum = "sha256:53e650238211e6af86458c252e896dac30497eb16fecf08dd7fef4d9ce6eec5b"
+url = "https://github.com/nektos/act/releases/download/v0.2.99/act_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/nektos/act/releases/assets/802523672"
 provenance = "github-attestations"
 
 [[tools."github:sxyazi/yazi"]]
