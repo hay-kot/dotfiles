@@ -1,9 +1,0 @@
-projects:
-  recipinned*:
-    tabs:
-      - title: rcp.docker
-        cmd: mise dev:svc
-      - title: rcp.server
-        cmd: mise go:run
-      - title: rcp.ui
-        cmd: mise ui:dev
