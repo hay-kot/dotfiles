@@ -53,15 +53,15 @@ url = "https://github.com/agavra/tuicr/releases/download/v0.30.0/tuicr-0.30.0-aa
 url_api = "https://api.github.com/repos/agavra/tuicr/releases/assets/782970848"
 
 [[tools."github:amir20/dtop"]]
-version = "0.11.1"
+version = "0.11.4"
 backend = "github:amir20/dtop"
-specifiers = ["v0.11.1"]
+specifiers = ["v0.11.4"]
 
 [tools."github:amir20/dtop"."platforms.macos-arm64"]
-checksum = "sha256:abaa70394ebf5cea6eb46fac65ded3eb117d87391cb3ce78067311c9984b026c"
+checksum = "sha256:40e95921177be35cd774332a20213e73e1ecd72ddf096ccf52588286220700e5"
 checksum_source = "mise-versions"
-url = "https://github.com/amir20/dtop/releases/download/v0.11.1/dtop-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/amir20/dtop/releases/assets/711612432"
+url = "https://github.com/amir20/dtop/releases/download/v0.11.4/dtop-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/amir20/dtop/releases/assets/797316993"
 
 [[tools."github:backnotprop/plannotator"]]
 version = "0.29.6"
