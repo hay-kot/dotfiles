@@ -30,7 +30,8 @@
   "quietStartup": true,
   "collapseChangelog": true,
   "terminal": {
-    "showTerminalProgress": false
+    "showTerminalProgress": false,
+    "images": "kitty"
   },
   "defaultProjectTrust": "ask",
   "theme": "dark",
