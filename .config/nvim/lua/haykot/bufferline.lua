@@ -1,7 +1,4 @@
-local status_ok, bufferline = pcall(require, "bufferline")
-if not status_ok then
-  return
-end
+local bufferline = require("bufferline")
 
 local km = require("haykot.keymaps")
 km.nnoremap("<leader>bn", ":bnext <CR>", { desc = "next buffer" })

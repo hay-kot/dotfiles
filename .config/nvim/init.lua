@@ -19,4 +19,3 @@ end
 
 require("haykot.plugins")
 require("haykot.project-setup").setup()
-require("haykot.bufferline")

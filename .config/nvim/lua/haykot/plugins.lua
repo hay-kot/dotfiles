@@ -77,6 +77,7 @@ require("lazy").setup({
 
   {
     "folke/which-key.nvim",
+    event = "VeryLazy",
     config = function()
       vim.o.timeout = true
       vim.o.timeoutlen = 300
@@ -98,10 +99,13 @@ require("lazy").setup({
   -- Command line and message UI
   {
     "folke/noice.nvim",
+    event = "VeryLazy",
     dependencies = { "MunifTanjim/nui.nvim" },
     config = function()
       require("noice").setup({
         lsp = {
+          -- fidget shows LSP progress.
+          progress = { enabled = false },
           hover = { enabled = false },
           signature = { enabled = false },
         },
@@ -135,7 +139,6 @@ require("lazy").setup({
       -- https://github.com/ray-x/go.nvim/issues/360#issuecomment-2456754303
       vim.treesitter.query.set("go", "injections", "")
     end,
-    event = { "CmdlineEnter" },
     ft = { "go", "gomod" },
     -- No build hook: go.nvim's installer puts @latest tools into GOBIN, which
     -- mise points at the Go toolchain's bin dir, ahead of the versions pinned
@@ -155,12 +158,16 @@ require("lazy").setup({
   {
     "akinsho/bufferline.nvim",
     version = "v4.*",
+    event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" },
+    config = function()
+      require("haykot.bufferline")
+    end,
   },
   -- Git
   {
     "lewis6991/gitsigns.nvim",
-    lazy = false,
+    event = { "BufReadPre", "BufNewFile" },
     config = function()
       require("gitsigns").setup()
     end,
@@ -255,4 +262,6 @@ require("lazy").setup({
       },
     },
   },
+}, {
+  rocks = { enabled = false },
 })
