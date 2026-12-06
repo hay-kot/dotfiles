@@ -69,12 +69,12 @@ HUD.
 
 ## Current scripts
 
-| Script               | Runs                                                    | Notes                                                                 |
-| -------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
-| `obsidian-peek.sh`   | `summon md.obsidian 0.225,0.03,0.55,0.94`               |                                                                       |
-| `slack-peek.sh`      | `summon com.tinyspeck.slackmacgap 0.225,0.03,0.55,0.94` | Slack is only on the work Mac. Elsewhere it fails with "cannot open". |
-| `zen-ktrlr-split.sh` | `split app.zen-browser.zen dev.ktrlr.app 0.36,0.6`      | Zen left, Ktrlr right. Ktrlr gets 64% first, then 40%.                |
-| `zen-center.sh`      | `summon app.zen-browser.zen 1/6,0.03,2/3,0.94`          | Middle two-thirds. A press while it is in place hides Zen.            |
+| Script              | Runs                                                    | Notes                                                                 |
+| ------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `obsidian-peek.sh`  | `summon md.obsidian 0.225,0.03,0.55,0.94`               |                                                                       |
+| `slack-peek.sh`     | `summon com.tinyspeck.slackmacgap 0.225,0.03,0.55,0.94` | Slack is only on the work Mac. Elsewhere it fails with "cannot open". |
+| `zen-hive-split.sh` | `split app.zen-browser.zen dev.ktrlr.app 0.36,0.6`      | Zen left, Ktrlr right. Ktrlr gets 64% first, then 40%.                |
+| `zen-center.sh`     | `summon app.zen-browser.zen 1/6,0.03,2/3,0.94`          | Middle two-thirds. A press while it is in place hides Zen.            |
 
 Find an app's bundle ID with `osascript -e 'id of app "Obsidian"'`.
 
