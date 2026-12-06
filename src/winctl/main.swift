@@ -102,13 +102,19 @@ func elementAttribute(_ element: AXUIElement, _ name: String) -> AXUIElement? {
   return (value as! AXUIElement)
 }
 
+func isStandardWindow(_ window: AXUIElement) -> Bool {
+  attribute(window, kAXSubroleAttribute) as? String == kAXStandardWindowSubrole
+}
+
+// The focused window can be a dialog, a floating panel, or picture-in-picture,
+// none of which should fill half the screen. Falls back to it only when the app
+// reports no standard window at all.
 func primaryWindow(of app: AXUIElement) -> AXUIElement? {
-  if let window = elementAttribute(app, kAXFocusedWindowAttribute) { return window }
-  if let window = elementAttribute(app, kAXMainWindowAttribute) { return window }
+  let focused = elementAttribute(app, kAXFocusedWindowAttribute)
+  let main = elementAttribute(app, kAXMainWindowAttribute)
   let windows = attribute(app, kAXWindowsAttribute) as? [AXUIElement] ?? []
-  return windows.first {
-    attribute($0, kAXSubroleAttribute) as? String == kAXStandardWindowSubrole
-  }
+  let candidates = [focused, main].compactMap { $0 } + windows
+  return candidates.first(where: isStandardWindow) ?? focused ?? main
 }
 
 func frame(of window: AXUIElement) -> CGRect? {
@@ -131,16 +137,18 @@ func roughlyEqual(_ a: CGRect, _ b: CGRect) -> Bool {
     && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
 }
 
-func setPosition(_ window: AXUIElement, _ origin: CGPoint) {
+@discardableResult
+func setPosition(_ window: AXUIElement, _ origin: CGPoint) -> AXError {
   var origin = origin
   let value = AXValueCreate(.cgPoint, &origin)!
-  AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, value)
+  return AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, value)
 }
 
-func setSize(_ window: AXUIElement, _ size: CGSize) {
+@discardableResult
+func setSize(_ window: AXUIElement, _ size: CGSize) -> AXError {
   var size = size
   let value = AXValueCreate(.cgSize, &size)!
-  AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, value)
+  return AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, value)
 }
 
 struct Move {
@@ -201,11 +209,14 @@ func setFrames(_ moves: [Move]) {
     let progress = Date().timeIntervalSince(begin) / slideDuration
     if progress >= 1 { break }
     disableEnhancedUI()
+    var stalled = false
     for (window, start, target) in slides {
       let step = interpolate(start, target, easeInOut(progress))
-      setPosition(window, step.origin)
-      setSize(window, step.size)
+      stalled = setPosition(window, step.origin) == .cannotComplete || stalled
+      stalled = setSize(window, step.size) == .cannotComplete || stalled
     }
+    // An app that stops answering would cost a full timeout on every step.
+    if stalled { break }
   }
 
   disableEnhancedUI()
@@ -266,6 +277,10 @@ func waitForWindow(of bundleID: String, timeout: TimeInterval) -> (AXUIElement, 
 }
 
 // MARK: - Commands
+
+// The default AX timeout is about 6s per call. A beachballing app would hold
+// the lock that long for each call, and every later press queues behind it.
+let accessibilityTimeout: Float = 1
 
 func summon(_ bundleID: String, at unit: UnitRect) throws {
   let target = unit.frame(in: usableArea(of: NSScreen.screens[0]))
@@ -339,6 +354,7 @@ func run(_ args: [String]) throws {
       "no Accessibility permission: grant it to the app that runs winctl (Raycast or your terminal)"
     )
   }
+  AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), accessibilityTimeout)
   waitForTurn()
   switch (command, args.count) {
   case ("summon", 3): try summon(args[1], at: UnitRect(parsing: args[2]))

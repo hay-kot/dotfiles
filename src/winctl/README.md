@@ -11,7 +11,7 @@ as code in this repo. The main screen is a 32" monitor, so nothing goes full
 screen.
 
 1. Pop Slack up centered over everything, reply, put it away.
-2. Browser on the left, Hive on the right, swapping between 36/64 and 60/40.
+2. Browser on the left, Ktrlr on the right, swapping between 36/64 and 60/40.
    The sides never change, only the ratio.
 3. Bring the browser to the center of the screen (about the middle
    two-thirds).
@@ -69,12 +69,12 @@ HUD.
 
 ## Current scripts
 
-| Script              | Runs                                                       | Notes                                                                    |
-| ------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `obsidian-peek.sh`  | `summon md.obsidian 0.225,0.03,0.55,0.94`                  |                                                                          |
-| `slack-peek.sh`     | `summon com.tinyspeck.slackmacgap 0.225,0.03,0.55,0.94`    | Slack is only on the work Mac. Elsewhere it fails with "cannot open".   |
-| `zen-hive-split.sh` | `split app.zen-browser.zen com.hivedesktop.app 0.36,0.6`   | Zen left, Hive right. Hive gets 64% first, then 40%.                     |
-| `zen-center.sh`     | `summon app.zen-browser.zen 1/6,0.03,2/3,0.94`             | Middle two-thirds. A press while it is in place hides Zen.               |
+| Script               | Runs                                                    | Notes                                                                 |
+| -------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `obsidian-peek.sh`   | `summon md.obsidian 0.225,0.03,0.55,0.94`               |                                                                       |
+| `slack-peek.sh`      | `summon com.tinyspeck.slackmacgap 0.225,0.03,0.55,0.94` | Slack is only on the work Mac. Elsewhere it fails with "cannot open". |
+| `zen-ktrlr-split.sh` | `split app.zen-browser.zen dev.ktrlr.app 0.36,0.6`      | Zen left, Ktrlr right. Ktrlr gets 64% first, then 40%.                |
+| `zen-center.sh`      | `summon app.zen-browser.zen 1/6,0.03,2/3,0.94`          | Middle two-thirds. A press while it is in place hides Zen.            |
 
 Find an app's bundle ID with `osascript -e 'id of app "Obsidian"'`.
 
@@ -115,7 +115,7 @@ longer holds.
   `NSRunningApplication.activate`. `open -b` also launches the app, or
   reopens a window when none is showing. Each call takes about 60ms, so it
   runs alongside the slide instead of before it. The split opens both apps
-  from one shell, in order, so the right app ends up focused.
+  from one shell, in order, so the app that should keep focus opens last.
 - **Coordinate conversion.** `NSScreen` frames have a bottom-left origin. AX
   positions are top-left, anchored at the primary screen's top edge.
   `usableArea(of:)` converts between them.
@@ -160,8 +160,7 @@ Test by hand from a terminal that has Accessibility permission.
   `env -i HOME="$HOME" /bin/bash ~/.config/raycast/scripts/<name>.sh`
 - Read a window's frame:
   `osascript -e 'tell application "System Events" to get {position, size} of window 1 of process "Obsidian"'`
-  Process names can differ from app names: Hive is `hive-desktop`, Zen is
-  `zen`.
+  Process names can differ from app names: Zen is `zen`.
 - Tests move and hide the user's real windows. Say so before running them,
   and expect the user to be clicking around at the same time.
 
