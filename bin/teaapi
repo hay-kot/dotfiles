@@ -2,52 +2,83 @@
 # Usage: teaapi curl [curl-options] URL
 #        teaapi --allow-delete curl -X DELETE URL
 #
-# Wrapper that injects Gitea token from tea config and redacts it from output.
-# Automatically adds Authorization header for authenticated API requests.
-# DELETE requests are blocked by default; use --allow-delete to permit.
+# Wrapper that injects the Gitea token for the URL's host from tea config and
+# redacts it from output. DELETE requests are blocked by default; use
+# --allow-delete to permit.
 set -euo pipefail
 
 TEA_CONFIG="${HOME}/.config/tea/config.yml"
 ALLOW_DELETE=false
+
+usage() {
+  echo "Usage: teaapi curl [curl-options] URL" >&2
+  echo "       teaapi --allow-delete curl -X DELETE URL" >&2
+  exit 1
+}
 
 if [[ "${1:-}" == "--allow-delete" ]]; then
   ALLOW_DELETE=true
   shift
 fi
 
+[[ $# -ge 1 ]] || usage
+if [[ "$1" != "curl" ]]; then
+  echo "Error: only 'curl' command is supported" >&2
+  usage
+fi
+shift
+
 if [[ ! -f "$TEA_CONFIG" ]]; then
   echo "Error: tea config not found at $TEA_CONFIG" >&2
   exit 1
 fi
 
-GITEA_TOKEN=$(cat "$TEA_CONFIG" | yq ".logins.[0].token")
-
-if [[ -z "$GITEA_TOKEN" || "$GITEA_TOKEN" == "null" ]]; then
-  echo "Error: no token found in tea config" >&2
-  exit 1
-fi
-
-if [[ $# -lt 1 ]]; then
-  echo "Usage: teaapi curl [curl-options] URL" >&2
-  echo "       teaapi --allow-delete curl -X DELETE URL" >&2
-  exit 1
-fi
-
-if [[ "$1" != "curl" ]]; then
-  echo "Error: only 'curl' command is supported" >&2
-  echo "Usage: teaapi curl [curl-options] URL" >&2
-  exit 1
-fi
-
-shift
+# Agents call this, so match every way curl accepts a method: -X DELETE,
+# -XDELETE, -sXDELETE, --request DELETE and --request=DELETE.
+method_of() {
+  local prev="" arg
+  for arg in "$@"; do
+    case "$prev" in
+      -X | --request) printf '%s\n' "$arg" ;;
+      -*X) [[ "$prev" != --* ]] && printf '%s\n' "$arg" ;;
+    esac
+    case "$arg" in
+      --request=*) printf '%s\n' "${arg#--request=}" ;;
+      --*) ;;
+      -*X?*) printf '%s\n' "${arg#*X}" ;;
+    esac
+    prev="$arg"
+  done
+}
 
 if [[ "$ALLOW_DELETE" == "false" ]]; then
-  for arg in "$@"; do
-    if [[ "${arg^^}" == "DELETE" ]]; then
+  while IFS= read -r method; do
+    if [[ "${method^^}" == "DELETE" ]]; then
       echo "Error: DELETE requests blocked. Use --allow-delete flag to permit." >&2
       exit 1
     fi
-  done
+  done < <(method_of "$@")
 fi
 
-curl -H "Authorization: token ${GITEA_TOKEN}" "$@" 2>&1 | sed "s/${GITEA_TOKEN}/[REDACTED]/g"
+host=""
+for arg in "$@"; do
+  if [[ "$arg" =~ ^https?://([^/:]+) ]]; then
+    host="${BASH_REMATCH[1]}"
+    break
+  fi
+done
+if [[ -z "$host" ]]; then
+  echo "Error: no http(s) URL in arguments; cannot pick a tea login" >&2
+  exit 1
+fi
+
+# Only send a login's token to that login's own host.
+GITEA_TOKEN=$(H="$host" yq '.logins[] | select(.url | sub("^https?://"; "") | sub("[/:].*$"; "") == strenv(H)) | .token' "$TEA_CONFIG" | head -n1)
+
+if [[ -z "$GITEA_TOKEN" || "$GITEA_TOKEN" == "null" ]]; then
+  echo "Error: no tea login with a token for $host" >&2
+  exit 1
+fi
+
+# The header goes through a file descriptor so the token stays out of argv.
+curl -H @<(printf 'Authorization: token %s\n' "$GITEA_TOKEN") "$@" 2>&1 | sed "s/${GITEA_TOKEN}/[REDACTED]/g"

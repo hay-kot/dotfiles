@@ -197,14 +197,14 @@ url = "https://github.com/hay-kot/scaffold/releases/download/v0.13.1/scaffold_Da
 url_api = "https://api.github.com/repos/hay-kot/scaffold/releases/assets/372661411"
 
 [[tools."github:hay-kot/svx"]]
-version = "0.6.0"
+version = "v0.7.1"
 backend = "github:hay-kot/svx"
-specifiers = ["v0.6.0"]
+specifiers = ["v0.7.1"]
 
 [tools."github:hay-kot/svx"."platforms.macos-arm64"]
-checksum = "sha256:6a60108b8a6c334216ac9d8ded50be2a433d7e49c0a23d373b499e774aae5636"
-url = "https://github.com/hay-kot/svx/releases/download/v0.6.0/svx_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/hay-kot/svx/releases/assets/694337982"
+checksum = "sha256:8d0c9fce645380273f92c6dfa569ca55382506d21515289bc398b36d92e569d5"
+url = "https://github.com/hay-kot/svx/releases/download/v0.7.1/svx_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/hay-kot/svx/releases/assets/838348111"
 
 [[tools."github:hay-kot/weft"]]
 version = "0.4.0"

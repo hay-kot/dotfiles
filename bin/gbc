@@ -7,7 +7,7 @@ if [[ $# -eq 0 ]]; then
     local_branches=$(git for-each-ref --format='%(refname:short)' refs/heads/)
 
     # Get remote-only branches
-    remote_branches=$(git for-each-ref --format='%(refname:short)' refs/remotes/origin/ | sed 's|^origin/||')
+    remote_branches=$(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin/)
     remote_only=""
     for branch in $remote_branches; do
         [[ "$branch" == "HEAD" ]] && continue

@@ -145,6 +145,18 @@ run = "mmdot --log-level=info encrypt"
 description = "decrypt vault using mmdot"
 run = "mmdot --log-level=info decrypt"
 
+[tasks.vault]
+description = "edit mmdot/vault.yml in $EDITOR, re-encrypting on exit"
+run = '''
+set -euo pipefail
+# Re-encrypt even if the editor exits non-zero. encrypt skips an unchanged
+# vault without deleting the plaintext, so remove it here; `mmdot clean` would
+# also delete the age.files outputs, which must stay.
+trap 'mmdot --log-level=warn encrypt && rm -f mmdot/vault.yml' EXIT
+mmdot --log-level=warn decrypt
+"${VISUAL:-${EDITOR:-vi}}" mmdot/vault.yml
+'''
+
 [tasks.mmdot]
 # overlays override this with @personal / @grafana; invoke via `mise run mmdot`
 description = "run mmdot (vault-backed templates, then setup scripts)"

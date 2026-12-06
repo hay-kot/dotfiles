@@ -74,9 +74,7 @@ local servers = {
   clangd = {},
   pyright = {},
   rust_analyzer = {},
-  bashls = {
-    filetypes = { "sh", "zsh" },
-  },
+  bashls = {},
   lua_ls = {
     settings = {
       Lua = {

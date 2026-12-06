@@ -25,4 +25,4 @@ else
     PORT=$(gum input --value "5432" --placeholder "Enter port number" --header="Port")
 fi
 
-docker run --name "$CONTAINER_NAME" -e POSTGRES_PASSWORD=postgres -d -p "$PORT:5432" postgres
+docker run --name "$CONTAINER_NAME" -e POSTGRES_PASSWORD=postgres -d -p "127.0.0.1:$PORT:5432" postgres

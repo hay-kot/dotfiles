@@ -49,14 +49,12 @@ if (( ! ZSH_COMMAND_ONLY )); then
   # up / down arrow history-search
   bindkey '^[[A' history-search-backward
   bindkey '^[[B' history-search-forward
-  bindkey '→' autosuggest-accept
 fi
 
 # For zsh with zsh-autosuggestions
 HISTSIZE=20000
 HISTFILE=~/.zsh_history
 SAVEHIST=$HISTSIZE
-HISTDUP=erase
 setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_space    # prefix any command with a space to skip history
@@ -101,9 +99,15 @@ typeset -U path PATH
 
 # Completion styling
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
 zstyle ':completion:*:*:make:*' tag-order 'targets'
+# zsh 5.9's _ssh_hosts returns once /etc/hosts or known_hosts match, before it
+# reads ~/.ssh/config, so Host aliases (incl. the mmdot homelab Include) never
+# show. Feed them in through the hosts style, and offer hosts before the ~130
+# macOS system accounts that the login-name tag lists.
+zstyle -e ':completion:*:*:(ssh|scp|sftp|rsync):*' hosts \
+  'reply=(${${=${${(M)${(f)"$(cat ~/.ssh/config ~/.mmdot/homelab_ssh_config ~/.orbstack/ssh/config 2>/dev/null)"}:#[Hh]ost *}#[Hh]ost }}:#*[*?]*})'
+zstyle ':completion:*:*:(ssh|scp|sftp|rsync):*' tag-order hosts users
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
 
 # Load environment variables from ~/.env.local if the file exists
@@ -137,9 +141,7 @@ edf() {
 mac_config() {
     export EDITOR=nvim
     export XDG_CONFIG_HOME="$HOME/.config"
-    export GPG_TTY=$(tty)
     export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/opt/homebrew/opt/libpq/bin:$PATH"
-    export PATH="$HOME/.tmuxifier/bin:$PATH"
 
     # pnpm
     export PNPM_HOME="$HOME/Library/pnpm"
@@ -175,17 +177,10 @@ fi
 # `mise activate` runs (it is deferred below) and in command-only shells.
 path=("${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims" $path)
 
-export DEFAULT_USER="$USER"
-DISABLE_AUTO_TITLE="true"
-
-POETRY_VIRTUALENVS_IN_PROJECT=true
 alias activate="source ./.venv/bin/activate"
 
-export PATH="$HOME/.poetry/bin:$HOME/.npm/bin:$PATH"
 export PATH="$PATH:$HOME/.local/bin"
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
+export RIPGREP_CONFIG_PATH="${XDG_CONFIG_HOME:-$HOME/.config}/ripgrep/rg.conf"
 
 # Theme https://github.com/folke/tokyonight.nvim/blob/main/extras/fzf/tokyonight_night.sh
 export FZF_DEFAULT_OPTS="\
@@ -348,7 +343,6 @@ hv() {
     tmux new-session -As hive "HIVE_DEFAULT_AGENT=${HIVE_DEFAULT_AGENT:-claude} hive"
 }
 
-alias llv="lnavlogs"
 
 k9z() {
   local context namespace cmd
@@ -374,7 +368,29 @@ k9z() {
 }
 
 if (( ! ZSH_COMMAND_ONLY )); then
-    eval "$(starship init zsh)"
+    # Cache the init script instead of running `starship init` in every shell.
+    # The resolved binary path is the cache key: a Homebrew upgrade moves it
+    # to a new Cellar directory.
+    _zshrc_starship_bin=${commands[starship]:A}
+    if [[ -n $_zshrc_starship_bin ]]; then
+        _zshrc_starship_init=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/starship-init.zsh
+        _zshrc_starship_stamp=
+        [[ -r $_zshrc_starship_init ]] && read -r _zshrc_starship_stamp < $_zshrc_starship_init
+        if [[ $_zshrc_starship_stamp != "# $_zshrc_starship_bin" ]]; then
+            mkdir -p ${_zshrc_starship_init:h}
+            { print -r -- "# $_zshrc_starship_bin"; $_zshrc_starship_bin init zsh } >| $_zshrc_starship_init
+        fi
+        source $_zshrc_starship_init
+    fi
+    unset _zshrc_starship_bin _zshrc_starship_init _zshrc_starship_stamp
+
+    # Key bindings only (Ctrl-R, Ctrl-T, Alt-C). `fzf --zsh` would also bind
+    # Tab to fzf's own completion, which fights fzf-tab.
+    if (( $+commands[fzf] )); then
+        _zshrc_fzf_bindings=${commands[fzf]:A:h:h}/shell/key-bindings.zsh
+        [[ -r $_zshrc_fzf_bindings ]] && source $_zshrc_fzf_bindings
+        unset _zshrc_fzf_bindings
+    fi
 
     # `mise activate` costs ~100ms in a project (its first hook-env), so run it
     # after the first prompt. It also must come after everything that edits PATH.
@@ -406,4 +422,3 @@ fi
 # Load system local zshconfig if exists
 [[ -f "$HOME/.zshrc.system" ]] && source "$HOME/.zshrc.system"
 export SOPS_AGE_KEY_FILE=~/.age/key.txt
-export HIVE_LOG_LEVEL=debug

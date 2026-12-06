@@ -34,5 +34,5 @@ echo "$contents" | jq -c '.[]' | while read -r tab; do
     fi
 done
 
-# Go back to first window
-tmux select-window -t :0
+# Go back to first window. Index-agnostic: tmux.conf sets base-index 1.
+tmux select-window -t "$(tmux list-windows -F '#{window_id}' | head -n1)"

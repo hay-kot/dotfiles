@@ -97,11 +97,12 @@ Run `mi --ls` to list available tasks (`mi` auto-detects Taskfile, Makefile, and
 
 ## Package Manager Security
 
-Package managers enforce a 7-day minimum release age to mitigate supply chain attacks:
+Package managers enforce a 3-day minimum release age to mitigate supply chain attacks:
 
 - **npm/pnpm:** `~/.npmrc` and `~/.config/pnpm/rc`
 - **bun:** `~/.bunfig.toml`
 - **uv:** `~/.config/uv/uv.toml`
+- **mise:** `minimum_release_age` in `~/.config/mise/config.toml`
 
 If an install fails due to `min-release-age`, `minimum-release-age`, or `exclude-newer`, do not bypass it — report the blocked package name and version, then stop. npm also sets `ignore-scripts=true` globally; if a package requires lifecycle scripts to function, flag it rather than disabling the setting.
 

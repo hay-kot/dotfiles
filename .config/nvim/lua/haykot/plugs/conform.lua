@@ -1,5 +1,50 @@
-local prettier_configs = { ".prettierrc", ".prettierrc.js", ".prettierrc.json" }
-local eslint_configs = { ".eslint.json", ".eslintrc.js", ".eslintrc" }
+local prettier_configs = {
+  ".prettierrc",
+  ".prettierrc.json",
+  ".prettierrc.json5",
+  ".prettierrc.yaml",
+  ".prettierrc.yml",
+  ".prettierrc.toml",
+  ".prettierrc.js",
+  ".prettierrc.cjs",
+  ".prettierrc.mjs",
+  ".prettierrc.ts",
+  ".prettierrc.cts",
+  ".prettierrc.mts",
+  "prettier.config.js",
+  "prettier.config.cjs",
+  "prettier.config.mjs",
+  "prettier.config.ts",
+  "prettier.config.cts",
+  "prettier.config.mts",
+}
+local eslint_configs = {
+  "eslint.config.js",
+  "eslint.config.cjs",
+  "eslint.config.mjs",
+  "eslint.config.ts",
+  "eslint.config.cts",
+  "eslint.config.mts",
+  ".eslintrc",
+  ".eslintrc.js",
+  ".eslintrc.cjs",
+  ".eslintrc.json",
+  ".eslintrc.yaml",
+  ".eslintrc.yml",
+}
+
+-- Prettier can also be configured through a "prettier" key in package.json.
+local function has_prettier_config(dirname)
+  if vim.fs.root(dirname, prettier_configs) then
+    return true
+  end
+  local pkg = vim.fs.find("package.json", { path = dirname, upward = true })[1]
+  if not pkg then
+    return false
+  end
+  local ok, decoded = pcall(vim.json.decode, table.concat(vim.fn.readfile(pkg), "\n"))
+  return ok and type(decoded) == "table" and decoded.prettier ~= nil
+end
 
 local prettier_filetypes = {
   "css",
@@ -59,7 +104,7 @@ return {
         -- through the eslint language server instead.
         prettier = {
           condition = function(_, ctx)
-            return vim.fs.root(ctx.dirname, prettier_configs) ~= nil or vim.fs.root(ctx.dirname, eslint_configs) == nil
+            return has_prettier_config(ctx.dirname) or vim.fs.root(ctx.dirname, eslint_configs) == nil
           end,
         },
         sleek = {

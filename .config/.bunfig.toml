@@ -1,2 +1,2 @@
 [install]
-minimumReleaseAge = 432000 # seconds (5 days)
+minimumReleaseAge = 259200 # seconds (3 days)

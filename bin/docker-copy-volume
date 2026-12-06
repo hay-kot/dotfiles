@@ -1,20 +1,16 @@
 #!/bin/bash
+set -euo pipefail
 
-# Check if the required arguments are provided
 if [ $# -ne 2 ]; then
-  echo "Usage: $0 <volume_id> <destination>"
+  echo "Usage: $0 <volume_id> <destination>" >&2
   exit 1
 fi
 
-# Assign arguments to variables
 volume_id=$1
 destination=$2
 
-# Create a temporary container to mount the volume
-container_id=$(docker create -v $volume_id:/source_data --name temp_container busybox)
+# No --name: a fixed name collides with the container a failed run left behind.
+container_id=$(docker create -v "$volume_id:/source_data" busybox)
+trap 'docker rm "$container_id" >/dev/null' EXIT
 
-# Copy the data from the volume to the destination
-docker cp $container_id:/source_data $destination
-
-# Remove the temporary container
-docker rm $container_id
+docker cp "$container_id:/source_data" "$destination"

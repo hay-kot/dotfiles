@@ -15,7 +15,6 @@ templates:
   # each harness's format. Outputs are committed to the repo; mise [dotfiles]
   # symlinks .claude/agents and setup/ai.sh symlinks ~/.pi/agent/agents (~/.pi
   # holds local state, so it is excluded from [dotfiles]).
-  # codex has no agent files and reviews via the shared `review` skill.
   - name: Reviewer Agent (pi)
     tags: [personal, ai]
     output: .pi/agent/agents/diff-reviewer.md
@@ -79,7 +78,7 @@ templates:
     template: |-
       #!/bin/bash
       set -e
-      REPO_DIR="$HOME/code/Repos"
+      REPO_DIR="$HOME/code/repos"
       mkdir -p "$REPO_DIR"
       {{ range .personal_repos -}}
       REPO_NAME=$(basename "{{ . }}" .git)
@@ -97,7 +96,7 @@ templates:
     template: |-
       #!/bin/bash
       set -e
-      REPO_DIR="$HOME/code/Repos"
+      REPO_DIR="$HOME/code/repos"
       mkdir -p "$REPO_DIR"
       {{ range .grafana_repos -}}
       REPO_NAME=$(basename "{{ . }}" .git)

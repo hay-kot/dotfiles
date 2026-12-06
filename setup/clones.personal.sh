@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-REPO_DIR="$HOME/code/Repos"
+REPO_DIR="$HOME/code/repos"
 mkdir -p "$REPO_DIR"
 REPO_NAME=$(basename "git@github.com:colonyops/diff-review.git" .git)
 if [ ! -d "$REPO_DIR/$REPO_NAME" ]; then

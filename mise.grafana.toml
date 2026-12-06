@@ -4,7 +4,6 @@
 "brew:awscli" = "latest"
 "brew:hashicorp/tap/terraform" = "latest"
 "brew:helm" = "latest"
-"brew:jsonnet" = "latest"
 "brew:jsonnet-bundler" = "latest"
 "brew:shellcheck" = "latest"
 "brew:tanka" = "latest"

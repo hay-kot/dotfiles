@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usage: request-review.sh <session-name> <agent-send> <agent-window>
 # Requests a code review of the current branch
+set -euo pipefail
 
 CURRENT_SESSION_NAME="${1:-}"
 AGENT_SEND="${2:-agent-send}"
@@ -26,19 +27,24 @@ SAFE_BRANCH=$(echo "$CURRENT_BRANCH" | tr '/' '-' | cut -c1-48)
 NEW_SESSION=$(hive msg topic --prefix "")
 REVIEWER_INBOX="agent.$NEW_SESSION.inbox"
 
-BATCH_JSON=$(cat <<EOF
-{
-  "sessions": [
-    {
-      "session_id": "$NEW_SESSION",
-      "name": "review-$SAFE_BRANCH-$NEW_SESSION",
-      "remote": "$CURRENT_REPO",
-      "prompt": "You are a code reviewer. Review instructions arrive in your inbox ($REVIEWER_INBOX). Read them with: hive msg inbox --ack. If the inbox is empty, wait for the first message with: hive msg inbox --wait --ack --timeout 30m"
-    }
-  ]
-}
-EOF
-)
+if [ -z "$NEW_SESSION" ] || [ -z "$CURRENT_REPO" ] || [ "$CURRENT_REPO" = "null" ]; then
+    echo "Error: could not resolve the review session id or the repo remote" >&2
+    exit 1
+fi
+
+# jq escapes the values; a quote or backslash in a branch or remote would
+# otherwise produce invalid JSON.
+BATCH_JSON=$(jq -n \
+    --arg id "$NEW_SESSION" \
+    --arg name "review-$SAFE_BRANCH-$NEW_SESSION" \
+    --arg remote "$CURRENT_REPO" \
+    --arg inbox "$REVIEWER_INBOX" \
+    '{sessions: [{
+        session_id: $id,
+        name: $name,
+        remote: $remote,
+        prompt: "You are a code reviewer. Review instructions arrive in your inbox (\($inbox)). Read them with: hive msg inbox --ack. If the inbox is empty, wait for the first message with: hive msg inbox --wait --ack --timeout 30m"
+    }]}')
 
 echo "$BATCH_JSON" | hive batch
 

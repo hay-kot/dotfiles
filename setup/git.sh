@@ -84,9 +84,11 @@ set_git_alias() {
 aliases=(
   "alias.aliases=!git config --list | grep 'alias\\.' | sed 's/alias\\.\\([^=]*\\)=\\(.*\\)/\\1\\ \t => \\2/' | sort"
   "alias.st=status"
-  "alias.gone=!git fetch -p && git branch -vv | grep 'origin/.*: gone]' | awk '{print \$1}' | xargs git branch -D"
-  "alias.gmm=!git checkout \$(git_main_branch) && git pull && git checkout - && git merge main"
-  "alias.grm=!git checkout \$(git_main_branch) && git pull && git checkout - && git rebase main"
+  "alias.gone=!git fetch -p && git branch -vv | grep 'origin/.*: gone]' | awk '{print \$1}' | xargs -r git branch -D"
+  # Aliases run in sh, so the main branch comes from origin/HEAD, not a shell function.
+  "alias.main-branch=!b=\$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null) && echo \"\${b#origin/}\" || echo main"
+  "alias.gmm=!m=\$(git main-branch) && git checkout \"\$m\" && git pull && git checkout - && git merge \"\$m\""
+  "alias.grm=!m=\$(git main-branch) && git checkout \"\$m\" && git pull && git checkout - && git rebase \"\$m\""
 )
 
 # Loop through the aliases and set them

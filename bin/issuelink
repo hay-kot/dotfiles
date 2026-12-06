@@ -19,9 +19,9 @@ current_owner=""
 current_repo=""
 if git rev-parse --git-dir > /dev/null 2>&1; then
   origin_url=$(git config --get remote.origin.url 2>/dev/null || echo "")
-  if [[ "$origin_url" =~ github.com[:/]([^/]+)/([^/\.]+) ]]; then
+  if [[ "$origin_url" =~ github.com[:/]([^/]+)/([^/]+) ]]; then
     current_owner="${BASH_REMATCH[1]}"
-    current_repo="${BASH_REMATCH[2]}"
+    current_repo="${BASH_REMATCH[2]%.git}"
   fi
 fi
 

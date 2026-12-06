@@ -29,6 +29,11 @@ if [ "$content" = "-" ]; then
   content="$(cat)"
 fi
 
+if [ -e "$filepath" ]; then
+  echo "Error: $filepath already exists" >&2
+  exit 1
+fi
+
 # Write markdown file
 cat > "$filepath" <<EOF
 # $title

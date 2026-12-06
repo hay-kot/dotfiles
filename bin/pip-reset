@@ -1,28 +1,29 @@
 #!/bin/bash
+set -euo pipefail
 
-# Check if pip or pip3 is the correct command to use
 if command -v pip &> /dev/null; then
   PIP_CMD="pip"
 elif command -v pip3 &> /dev/null; then
   PIP_CMD="pip3"
 else
-  echo "Error: pip or pip3 command not found."
+  echo "Error: pip or pip3 command not found." >&2
   exit 1
 fi
 
-# Create a temporary file to store the list of installed packages
 TMP_FILE=$(mktemp)
+trap 'rm -f "$TMP_FILE"' EXIT
 
-# Get a list of all installed packages and save it to the temporary file
-$PIP_CMD freeze > "$TMP_FILE"
+# `pip list --format=freeze` prints name==version even for editable and
+# file:// installs, which `pip freeze` prints as "-e ..." or "pkg @ url".
+# The packaging tools stay, as `pip freeze` would leave them out.
+installed=$($PIP_CMD list --format=freeze)
+grep -v -i -E '^(pip|setuptools|wheel|distribute)==' <<<"$installed" > "$TMP_FILE" || true
 
-# Loop over each package and uninstall it
-while read package; do
-  echo "Uninstalling package: $package"
-  $PIP_CMD uninstall -y $package
-done < "$TMP_FILE"
+if [ ! -s "$TMP_FILE" ]; then
+  echo "No packages to uninstall."
+  exit 0
+fi
 
-# Remove the temporary file
-rm "$TMP_FILE"
+$PIP_CMD uninstall -y -r "$TMP_FILE"
 
 echo "All packages have been uninstalled."
