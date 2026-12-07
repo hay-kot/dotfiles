@@ -83,6 +83,10 @@ When you review a ktrlr session's branch, you can put the findings inline in ktr
 - `ghissues` — LLM-friendly GitHub issue summaries; prefer over raw `gh issue list`. No arguments for the current repo, `--repo owner/name` for an explicit repo.
 - `ghcomments` — LLM-friendly PR feedback (reviews, inline comments with file:line and resolved/outdated status, conversation comments); prefer over raw `gh`. No arguments for the current branch's PR, `<number>` for a specific PR, `--type inline --unresolved` for feedback that still needs addressing.
 
+## Memory
+
+The ktrl daemon keeps long-lived memories (`ktrl memory`). Recall once at the start of non-trivial work with `ktrl memory recall`. Save a memory only when a future session would go wrong without it: a stated preference, a non-obvious hazard, or a decision with its reason. Never save progress, guesses, or anything already in the docs. When unsure, don't save. The `memory` skill covers scopes and format.
+
 ## Task Runners
 
 Run `mi --ls` to list available tasks (`mi` auto-detects Taskfile, Makefile, and mise). Prefer `mi <task-name>` over direct commands — tasks capture project-specific configuration and environment setup. Fall back to direct commands only when no task exists.
