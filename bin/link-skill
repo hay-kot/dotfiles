@@ -2,7 +2,7 @@
 # Usage: link-skill <skill-dir> <name>
 # Links a skill directory into .claude/skills/<name> of the current checkout
 # and hides it from git through .git/info/exclude, so a repo gets a personal
-# skill without a committed file. Run as a ktrlr (or hive) rule setup command.
+# skill without a committed file. Run as a ktrlr rule setup command.
 #
 # A missing skill only warns: an optional skill must not fail session creation.
 

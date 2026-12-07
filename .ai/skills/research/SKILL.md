@@ -5,7 +5,7 @@ description: >
   .hive/research/. Use when the user asks for deep research, wants to understand how
   a feature works, or needs analysis of patterns and architecture across the codebase.
   Fans out parallel sub-agents only when the question spans several areas.
-allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(gh:*),Bash(hive:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),WebSearch,Read,Write,Task(*)"
+allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(gh:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),WebSearch,Read,Write,Task(*)"
 ---
 
 # Research Codebase
@@ -84,9 +84,9 @@ Keep it to the facts the planner needs -- usually under 300 lines. Every finding
 a `file:line` or URL. Leave out sections that have nothing in them. Write the TL;DR
 last.
 
-Use the Drive components in `~/.claude/skills/hive-drive/references/fences.md`:
-a `hive-calls` fence for a call path or data flow (`at: file:line` on every call), a
-`hive-tree` fence for where an area's code lives, a `hive-forge` fence for related
+Use the Drive components in `~/.claude/skills/drive/references/fences.md`:
+a `ktrlr-calls` fence for a call path or data flow (`at: file:line` on every call), a
+`ktrlr-tree` fence for where an area's code lives, a `ktrlr-forge` fence for related
 PRs and issues you found with `gh`, and `[[wikilinks]]` for other `.hive/` docs.
 Read the reference before the first fence.
 
@@ -126,7 +126,7 @@ updates:
 
 - How it works, with `file.ext:line` references and connections to other areas
 
-```hive-calls
+```ktrlr-calls
 name: EntryPoint
 at: path/to/file.ext:line
 calls:

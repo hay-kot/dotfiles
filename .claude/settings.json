@@ -82,7 +82,6 @@
       "Bash(which:*)",
       "Bash(pwd)",
       "Bash(echo:*)",
-      "Bash(hive:*)",
       "Bash(ktrl drive:*)",
       "Bash(ktrl task:*)",
       "Bash(ktrl review:*)",

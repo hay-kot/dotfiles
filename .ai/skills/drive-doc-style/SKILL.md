@@ -1,7 +1,7 @@
 ---
 name: drive-doc-style
 description:
-  Style guide and starter template for HTML documents saved in Hive Drive
+  Style guide and starter template for HTML documents saved in Drive
   (design docs, research write-ups, investigations, decision records,
   explainers). Use when writing or restyling an HTML doc in .hive/ for a
   complicated problem, or when the user asks for a Drive doc to look like an
@@ -10,7 +10,7 @@ description:
 
 # Drive doc style
 
-Rules for HTML documents that live in Hive Drive and open in the Hive pane. They
+Rules for HTML documents that live in Drive and open in ktrlr's Drive reader. They
 are the Artifact design rules, adapted for local-only docs: no publish step, no
 CDN allowlist, no runtime capabilities.
 
@@ -18,9 +18,9 @@ Use this for docs where structure helps the reader think: trade-off comparisons,
 data-flow diagrams, failure analysis, decision records. For short notes, plain
 markdown is fine.
 
-Markdown docs already render file trees (`hive-tree`), call paths (`hive-calls`),
-PR and issue cards (`hive-forge`), mermaid diagrams, and `[[wikilinks]]`, and HTML
-docs render none of them (see `references/fences.md` in the `hive-drive` skill).
+Markdown docs already render file trees (`ktrlr-tree`), call paths (`ktrlr-calls`),
+PR and issue cards (`ktrlr-forge`), mermaid diagrams, and `[[wikilinks]]`, and HTML
+docs render none of them (see `references/fences.md` in the `drive` skill).
 When those carry the doc, write markdown instead of HTML.
 
 ## Workflow
@@ -34,7 +34,7 @@ When those carry the doc, write markdown instead of HTML.
 3. If a markdown doc with the same slug exists, keep it. The HTML is a rendered
    companion, so say which one is the source of truth in the doc's meta line.
 4. Save it under `.hive/` and open it with `ktrl drive show <path>`, as the
-   `hive-drive` skill describes. The `mockups` skill has the snapshot helper
+   `drive` skill describes. The `mockups` skill has the snapshot helper
    for a visual check.
 
 ## Constraints from the Drive frame
@@ -44,8 +44,6 @@ When those carry the doc, write markdown instead of HTML.
 - Forms do not submit, nested frames and popups do not work, and there is no app
   storage.
 - Keep the file under 2 MiB.
-- Do not use Hive Canvas `hv-` classes. They do nothing in a standalone
-  document.
 
 ## Rules
 

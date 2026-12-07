@@ -1,13 +1,12 @@
 # Drive markdown components
 
-Hive Drive markdown documents (`.md`) render three fenced components and `[[wikilinks]]`. This is the format as of hive 0.75.0. The source of truth is the hive repo: `docs/docs/desktop/chats/drive-fences.md` and the validators in `web/packages/ui/src/lib/fenceData.ts`.
+Drive markdown documents (`.md`) render three fenced components and `[[wikilinks]]` in ktrlr's Drive reader. The source of truth is the ktrlr repo: `src/drive_view/fences.rs`. The reader also renders the older `hive-tree`, `hive-calls`, and `hive-forge` names the same way, so old docs still read; write the `ktrlr-` names in new docs.
 
 ## Where they render
 
 | Surface | Fences | Wikilinks |
 | --- | --- | --- |
-| ktrlr Drive reader | Component (rendering in progress, t-b90rbfo3) | Link |
-| Drive server share link (`hive drive share`) | Component | Plain text |
+| ktrlr Drive reader | Component | Link |
 | GitHub and Gitea PR, issue, and comment bodies | YAML code block | Plain text |
 | Terminal, Obsidian, Plannotator | YAML code block | Plain text |
 | Chat messages, `ktrl task` text | YAML code block | Plain text |
@@ -17,14 +16,14 @@ Write a fence so its YAML still reads as a plain code block, because most reader
 
 ## Rules for every fence
 
-- The body is YAML 1.2, core schema. Hive ignores unknown keys.
+- The body is YAML 1.2, core schema. The reader ignores unknown keys.
 - A body that does not parse or misses a required key shows an error above the raw source. The doc still reads, but the component is gone, so get the shape right.
 - Quote a string that holds `: `, a leading `#`, `[`, `{`, `*`, `&`, or `!`. Issue titles and notes often hold a colon.
 - Quote a version string: `1.10` parses as the number `1.1`.
 - Only a top-level fence renders as a component. A fence inside a list item or a blockquote stays a code block.
-- An unknown `hive-*` lang shows as a plain code block. Do not invent fence names.
+- An unknown `ktrlr-*` lang shows as a plain code block. Do not invent fence names.
 
-## hive-tree: changed files
+## ktrlr-tree: changed files
 
 A collapsible file tree built from a flat list of paths. Use it for the files a change touches, the layout of a new package, or the files a review covered.
 
@@ -38,7 +37,7 @@ A collapsible file tree built from a flat list of paths. Use it for the files a 
 A path that matches a Drive document becomes a link.
 
 ````markdown
-```hive-tree
+```ktrlr-tree
 root: internal/auth
 files:
   - path: service.go
@@ -58,7 +57,7 @@ files:
 ```
 ````
 
-## hive-calls: call tree
+## ktrlr-calls: call tree
 
 One call tree with a root call. The reader clicks a row, or moves with the arrow keys, and reads its `explain` text in a strip under the tree. Use it for a request path, the flow of data from A to B, or the path that leads to a bug.
 
@@ -66,7 +65,7 @@ Each call is a map:
 
 - `name` (required): the function, method, or component name, as in the code (`Service.Login`).
 - `at` (optional): `path:line`, a path, or a package name (`markdown-it`).
-- `kind` (optional): `function`, `method`, `component`, `computed`, or `external`. Without it, Hive picks from `at`: a `.vue` file with a capitalized name is a component, an `at` with no `/` or `.` is an external package, anything else is a function.
+- `kind` (optional): `function`, `method`, `component`, `computed`, or `external`. Without it, the reader picks from `at`: a `.vue` file with a capitalized name is a component, an `at` with no `/` or `.` is an external package, anything else is a function.
 - `note` (optional): one line shown in the row.
 - `explain` (optional): a few sentences shown when the row is selected. Defaults to `note`.
 - `focus` (optional): `true` starts this row selected. Set it on at most one row, the call the doc is about.
@@ -76,7 +75,7 @@ Each call is a map:
 The root is a single call, not a list. Show the calls that matter and count the rest in `more`.
 
 ````markdown
-```hive-calls
+```ktrlr-calls
 name: Handler.Login
 at: internal/http/auth.go:41
 kind: method
@@ -101,9 +100,9 @@ calls:
 ```
 ````
 
-## hive-forge: PR and issue cards
+## ktrlr-forge: PR and issue cards
 
-Static cards for pull requests and issues from GitHub, Gitea, Forgejo, or GitLab. Hive fetches nothing when the doc opens, so the cards show what you wrote. Fetch the data (`gh`, `tea`, `ghissues`) at the time you write the doc, and set `snapshot` so the reader knows its age.
+Static cards for pull requests and issues from GitHub, Gitea, Forgejo, or GitLab. The reader fetches nothing when the doc opens, so the cards show what you wrote. Fetch the data (`gh`, `tea`, `ghissues`) at the time you write the doc, and set `snapshot` so the reader knows its age.
 
 - `snapshot` (optional, but always set it): when you took the data, such as `2026-11-23T14:05`.
 - `host` (optional): the default host for items without `url`. Default `github.com`.
@@ -112,13 +111,13 @@ Static cards for pull requests and issues from GitHub, Gitea, Forgejo, or GitLab
   - `ref` (required): `owner/repo#123`.
   - `title` (required): quote it, because titles often hold `:` or `#`.
   - `state` (required): `open`, `draft`, `merged`, or `closed`.
-  - `url` (optional): required in practice for any host other than github.com. Without it Hive builds a GitHub-style URL, which is wrong for Gitea, Forgejo, and GitLab.
+  - `url` (optional): required in practice for any host other than github.com. Without it the reader builds a GitHub-style URL, which is wrong for Gitea, Forgejo, and GitLab.
   - `author`, `checks` (such as `6/6`), `diff` (such as `+120 -30`), `comments` (a number), `labels` (a list of strings), `updated` (optional).
 
 Do not guess a field. Leave out what you did not fetch.
 
 ````markdown
-```hive-forge
+```ktrlr-forge
 snapshot: 2026-11-23T14:05
 items:
   - kind: issue
@@ -149,20 +148,19 @@ Link to another document in the same Drive space:
 - Inside a table cell, escape the alias pipe as `\|`.
 - A link that matches nothing shows as plain text, so check the target with `find .hive/ -type f`.
 - Front matter is YAML, not markdown. Keep plain paths there (`research: .hive/research/x.md`) and put the wikilink in the body.
-- A share link holds one document, so wikilinks show as plain text there. In a doc meant for `hive drive share`, write the target name in words too.
 
 ## Graphs
 
-There is no fence for dependency or component graphs. Use a `mermaid` fence with `flowchart LR`. Mermaid renders in Drive, on share links, and on GitHub.
+There is no fence for dependency or component graphs. Use a `mermaid` fence with `flowchart LR`. Mermaid renders in Drive and on GitHub.
 
 ## Pick one
 
 | Content | Use |
 | --- | --- |
-| Files a change adds, changes, or deletes | `hive-tree` |
-| A package layout for new code | `hive-tree` with `status: added` |
-| How a call or request moves through the code | `hive-calls` |
+| Files a change adds, changes, or deletes | `ktrlr-tree` |
+| A package layout for new code | `ktrlr-tree` with `status: added` |
+| How a call or request moves through the code | `ktrlr-calls` |
 | Components and how they depend on each other | `mermaid` `flowchart LR` |
-| Related PRs and issues | `hive-forge` |
+| Related PRs and issues | `ktrlr-forge` |
 | Another Drive doc | `[[wikilink]]` |
 | A comparison, or several columns per row | a markdown table |

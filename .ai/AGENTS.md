@@ -73,7 +73,7 @@ Store generated documents (plans, research, notes) in `.hive/`, the repo's Drive
 
 To find `.hive/` documents, run `find .hive/ -type f` (keep the trailing slash) — Glob does not follow the symlink and fails silently. Then Read the full path from the output.
 
-In a ktrlr session, ktrlr's Drive reader shows `.hive/` documents beside the chat, with fuller rendering than the terminal. Use it for output that reads better rendered: tables, side-by-side comparisons, stat summaries, diagrams, reports. Write the file, then open it with `ktrl drive show <path relative to .hive>`. Load the `hive-drive` skill before the first write. Markdown docs render `hive-tree` (file trees), `hive-calls` (call paths), and `hive-forge` (PR and issue cards) fences and `[[wikilinks]]`. The skill's `references/fences.md` has the format.
+In a ktrlr session, ktrlr's Drive reader shows `.hive/` documents beside the chat, with fuller rendering than the terminal. Use it for output that reads better rendered: tables, side-by-side comparisons, stat summaries, diagrams, reports. Write the file, then open it with `ktrl drive show <path relative to .hive>`. Load the `drive` skill before the first write. Markdown docs render `ktrlr-tree` (file trees), `ktrlr-calls` (call paths), and `ktrlr-forge` (PR and issue cards) fences and `[[wikilinks]]`. The skill's `references/fences.md` has the format.
 
 When you review a ktrlr session's branch, you can put the findings inline in ktrlr's diff view with `ktrl review put`. The `review` skill covers the format.
 

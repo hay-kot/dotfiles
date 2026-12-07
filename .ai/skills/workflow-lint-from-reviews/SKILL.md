@@ -1,6 +1,6 @@
 ---
 name: workflow-lint-from-reviews
-description: Mine past review feedback for this repo (Claude Code chats, plannotator annotations, Hive Drive reviews, GitHub and Gitea PR comments), cluster it into recurring mistake classes, and turn each lintable class into a tested lint, Semgrep, ast-grep, or analyzer rule rolled out with a baseline. Run only when invoked directly.
+description: Mine past review feedback for this repo (Claude Code chats, plannotator annotations, Drive reviews, GitHub and Gitea PR comments), cluster it into recurring mistake classes, and turn each lintable class into a tested lint, Semgrep, ast-grep, or analyzer rule rolled out with a baseline. Run only when invoked directly.
 argument-hint: "[global | pr [number] | paths...] [--days N]"
 disable-model-invocation: true
 ---
@@ -35,9 +35,9 @@ Run from the repo root:
 
 `$SCRATCH` is your scratchpad dir. The script writes one file per source and prints line counts:
 
-- `claude.txt` -- user turns from Claude Code transcripts in this repo and its ktrlr or hive session clones. Most corrections live here ("no, don't wrap that error", "we use X not Y").
+- `claude.txt` -- user turns from Claude Code transcripts in this repo and its ktrlr session clones. Most corrections live here ("no, don't wrap that error", "we use X not Y").
 - `plannotator.md` -- annotations from plannotator plan, diff, and doc reviews.
-- `hive-reviews.md` -- agent review docs from the repo's Hive Drive `reviews/` folder. Treat findings the user acted on as stronger signal than raw agent findings.
+- `drive-reviews.md` -- agent review docs from the repo's Drive `reviews/` folder. Treat findings the user acted on as stronger signal than raw agent findings.
 - `github.jsonl` -- human review and inline comments on merged PRs (bots filtered out).
 
 On solo or agent-driven repos most PRs merge without human review comments, so `github.jsonl` can be nearly empty. That is expected: `claude.txt` and `plannotator.md` carry most of the signal there.

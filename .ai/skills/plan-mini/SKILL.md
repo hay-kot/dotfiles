@@ -5,7 +5,7 @@ description: >
   like bug fixes, adding a single field, or small feature additions where the overall
   system impact is limited. Faster than /research + /plan-code -- no sub-agents, no
   user interview, lighter output.
-allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(hive:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),Read,Write"
+allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),Read,Write"
 ---
 
 # Mini Plan
@@ -39,8 +39,8 @@ choice with real alternatives), stop and tell the user to use `/research` +
 Run `~/.claude/skills/research/scripts/doc-meta.sh` for frontmatter values.
 
 Write to `.hive/plans/YYYY-MM-DD-short-description.md`. Keep it short. List the files
-in a `hive-tree` fence, and start every `note` with a line reference (`line 42: ...`).
-`~/.claude/skills/hive-drive/references/fences.md` has the format;
+in a `ktrlr-tree` fence, and start every `note` with a line reference (`line 42: ...`).
+`~/.claude/skills/drive/references/fences.md` has the format;
 read it before you write the fence. Where something is unknown, write
 `[GAP: description]` rather than guessing. Code blocks show contracts only
 (signatures and types, bodies elided as `...`).
@@ -63,7 +63,7 @@ tags: [relevant tags]
 
 ## Files
 
-```hive-tree
+```ktrlr-tree
 files:
   - path: path/to/file.ext
     status: modified

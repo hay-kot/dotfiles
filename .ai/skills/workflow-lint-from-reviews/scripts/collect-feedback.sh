@@ -7,9 +7,9 @@
 #
 # Sources (each skipped silently when absent):
 #   claude.txt       user turns from Claude Code transcripts of this repo,
-#                    including ktrlr and hive session clones (<name>-<6 chars>)
+#                    including ktrlr session clones (<name>-<6 chars>)
 #   plannotator.md   annotations from ~/.plannotator/feedback and history submissions
-#   hive-reviews.md  review docs in the repo's Hive Drive (.hive/reviews)
+#   drive-reviews.md review docs in the repo's Drive (.hive/reviews)
 #   github.jsonl     PR review and inline comments from merged PRs (gh)
 set -euo pipefail
 
@@ -22,7 +22,7 @@ remote=$(git remote get-url origin 2>/dev/null || true)
 slug=$(printf '%s' "$remote" | sed -E 's#\.git$##; s#^.*[:/]([^/]+/[^/]+)$#\1#')
 name=$(basename "${slug:-$root}")
 
-# Session clones live at ~/.local/share/{ktrlr,hive}/repos/<name>-<id>; Claude Code
+# Session clones live at ~/.local/share/ktrlr/repos/<name>-<id>; Claude Code
 # names project dirs after the cwd with every non-alphanumeric char as "-".
 name_re="(-${name}|-${name}-[a-z0-9]{6})$"
 
@@ -53,14 +53,14 @@ for d in ~/.plannotator/history/"$name" ~/.plannotator/history/"$name"-*; do
   find "$d" -type f -path '*/submissions/*.md' -mtime "-$days" -exec sh -c 'for f; do printf -- "--- %s\n" "$f"; cat "$f"; echo; done' _ {} + >>"$out/plannotator.md"
 done
 
-: >"$out/hive-reviews.md"
+: >"$out/drive-reviews.md"
 # The main checkout often has no .hive link while its session clones do; all
 # of them point at the same Drive space, so dedupe on the resolved path.
-for link in "$root/.hive" ~/.local/share/{ktrlr,hive}/repos/"$name"-*/.hive; do
+for link in "$root/.hive" ~/.local/share/ktrlr/repos/"$name"-*/.hive; do
   [ -L "$link" ] && [ -d "$link/reviews" ] && (cd -P "$link/reviews" && pwd)
 done | sort -u | while read -r dir; do
   find "$dir" -type f -name '*.md' -mtime "-$days" -exec sh -c 'for f; do printf -- "--- %s\n" "$f"; cat "$f"; echo; done' _ {} +
-done >>"$out/hive-reviews.md"
+done >>"$out/drive-reviews.md"
 
 : >"$out/github.jsonl"
 if [ -n "$slug" ] && printf '%s' "$remote" | grep -q github.com && command -v gh >/dev/null; then

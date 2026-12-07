@@ -6,7 +6,7 @@ description: >
   short question rounds and writes a design to .hive/designs/. Use when the user
   wants to define the UX, success criteria, or scope of a feature before technical
   planning. Not for team proposal docs (/design-doc) or technical design (/plan-code).
-allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(hive:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),AskUserQuestion,Read,Write,Edit,Skill"
+allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),AskUserQuestion,Read,Write,Edit,Skill"
 ---
 
 # Plan Design
@@ -76,8 +76,8 @@ Write to `.hive/designs/YYYY-MM-DD-description.md`. Leave out sections with noth
 in them. Open Questions holds only what the user chose to defer.
 
 Link input docs in the body with `[[wikilinks]]` (`[[research/2026-11-20-auth-flow]]`).
-Show the tickets and PRs behind the design as a `hive-forge` fence, fetched when you
-write. `~/.claude/skills/hive-drive/references/fences.md` has
+Show the tickets and PRs behind the design as a `ktrlr-forge` fence, fetched when you
+write. `~/.claude/skills/drive/references/fences.md` has
 the format.
 
 ````markdown
@@ -98,7 +98,7 @@ updates:
 ## Problem
 
 [Who hits it, what they do today, why that is not good enough. Link the research as
-[[research/YYYY-MM-DD-description]] and list the source issues in a `hive-forge`
+[[research/YYYY-MM-DD-description]] and list the source issues in a `ktrlr-forge`
 fence.]
 
 ## Experience

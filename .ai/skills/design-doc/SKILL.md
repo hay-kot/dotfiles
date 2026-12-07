@@ -4,7 +4,7 @@ description: >
   Generate a design doc from template and save to .hive/design-docs/. Use when the user asks to create, draft, or
   write a design doc, design proposal, or technical proposal for others to review.
   Not for product/UX design before planning (/plan-design).
-allowed-tools: "Read,Write,Bash(mkdir:*),Bash(git:*),Bash(hive:*),Bash(date:*)"
+allowed-tools: "Read,Write,Bash(mkdir:*),Bash(git:*),Bash(date:*)"
 ---
 
 # Design Doc Generator
@@ -93,7 +93,7 @@ Assume readers work on the same codebase or a related codebase. They have genera
 
 - **Be brief.** Readers' time is valuable. Use only enough text to make each point clear and useful.
 - Use tables, bullet points, and lists to aid readability over prose paragraphs.
-- Use the Drive components in `~/.claude/skills/hive-drive/references/fences.md` where they fit: `hive-calls` for the current call path, `hive-tree` for the files a proposal touches, `mermaid` for component graphs, `hive-forge` for related issues and PRs. They render on a `hive drive share` link too. Wikilinks do not, so name a linked doc in words as well.
+- Use the Drive components in `~/.claude/skills/drive/references/fences.md` where they fit: `ktrlr-calls` for the current call path, `ktrlr-tree` for the files a proposal touches, `mermaid` for component graphs, `ktrlr-forge` for related issues and PRs.
 - Keep language direct and concise — no filler, no hedging.
 
 ## Section Guidelines

@@ -1,12 +1,12 @@
 ---
 name: mockups
-description: Draft multiple self-contained HTML UI mockups from a product description, screenshots, photos, or a list of usability problems. Save the mockups in Hive Drive and open the HTML document directly in Hive. Use when the user asks for UI mockups, interface concepts, screen variants, visual explorations, or competing design options.
+description: Draft multiple self-contained HTML UI mockups from a product description, screenshots, photos, or a list of usability problems. Save the mockups in Drive and open the HTML document in ktrlr's Drive reader. Use when the user asks for UI mockups, interface concepts, screen variants, visual explorations, or competing design options.
 disable-model-invocation: true
 ---
 
 # HTML mockups
 
-Turn the user's UI description, reference images, and problem list into a small set of meaningfully different HTML mockups. Put the result in Hive Drive and open it in the pane beside the conversation.
+Turn the user's UI description, reference images, and problem list into a small set of meaningfully different HTML mockups. Put the result in Drive and open it in the pane beside the conversation.
 
 ## Working style
 
@@ -37,7 +37,7 @@ Produce one self-contained HTML document containing every option. Start from the
 
 The template has two halves:
 
-- **Shell (fixed).** The `<style id="shell">` block, the `<script>` block, the header, and the left Brief panel provide option tabs and a brief, styled like Hive. The Brief starts closed so the mockup gets the full width; the header's Brief button opens it. Do not edit them. The shell follows Hive's look. The mockups do not have to.
+- **Shell (fixed).** The `<style id="shell">` block, the `<script>` block, the header, and the left Brief panel provide option tabs and a brief, styled like ktrlr. The Brief starts closed so the mockup gets the full width; the header's Brief button opens it. Do not edit them. The shell follows ktrlr's look. The mockups do not have to.
 - **Slots (yours).** Marked with `SLOT` comments. Everything else is the product UI you are designing.
 
 Copy the template to your draft path, then edit only the slots:
@@ -73,11 +73,9 @@ IDs are permanent and addressable: `1a`, `1b`, `1c` in round 1, then `2a`, `2b` 
 - Use responsive CSS so the mockup stays usable at about 760px wide, and keep it comfortable at 1440px.
 - Use semantic HTML, visible focus states, sensible contrast, and keyboard-operable controls.
 - Use inline CSS and JavaScript only. Prefer system fonts and embedded assets. Avoid external dependencies unless they materially improve the mockup.
-- Keep the whole document below Hive Drive's 2 MiB limit.
+- Keep the whole document below 2 MiB.
 
-Hive renders HTML documents in a sandboxed frame. Inline styles and scripts work. HTTPS assets can load, and images, fonts, and media can also use `data:` URLs. Forms cannot submit, nested frames do not work, popups are unavailable, and the document cannot depend on app storage or localhost services. Simulate those behaviors in local JavaScript when useful.
-
-Do not use Hive Canvas `hv-` classes. They do not apply to standalone HTML documents.
+The Drive reader renders HTML documents in a sandboxed frame. Inline styles and scripts work. HTTPS assets can load, and images, fonts, and media can also use `data:` URLs. Forms cannot submit, nested frames do not work, popups are unavailable, and the document cannot depend on app storage or localhost services. Simulate those behaviors in local JavaScript when useful.
 
 ## Bounded visual check
 
@@ -91,7 +89,7 @@ Do not show the mockup before looking at rendered snapshots yourself. Source rev
    node <skill-directory>/scripts/snapshot.mjs <draft.html> "$review_dir"
    ```
 
-   Replace `<skill-directory>` with this skill's directory. The helper uses only Node's standard library and an installed Chrome or Chromium browser. It first checks the shell contract and stops with a list of problems if a tab, panel, or notes article is missing, a `data-solves` id is unknown, or `REPLACE:` placeholder text remains. Then it opens every option at a 1440x900 full-width view and a 760x900 Hive-pane view.
+   Replace `<skill-directory>` with this skill's directory. The helper uses only Node's standard library and an installed Chrome or Chromium browser. It first checks the shell contract and stops with a list of problems if a tab, panel, or notes article is missing, a `data-solves` id is unknown, or `REPLACE:` placeholder text remains. Then it opens every option at a 1440x900 full-width view and a 760x900 Drive-pane view.
 3. Use the image-reading tool to inspect every PNG in the output directory. Check only for release-blocking visual defects:
    - collapsed, overlapping, clipped, or off-screen content
    - controls or important content hidden at either width
@@ -130,4 +128,4 @@ When the user comments on an option:
 - Remove an abandoned option only when the user clearly rejects it.
 - Run the bounded visual check again, then reopen the document so the updated mockup is in view.
 
-Finish chat responses with the Hive Drive path and a one-line summary of the options or revision. Refer to options by ID. Mention that each option's rationale is in the Brief panel, which starts closed. Do not paste the full HTML into chat.
+Finish chat responses with the Drive path and a one-line summary of the options or revision. Refer to options by ID. Mention that each option's rationale is in the Brief panel, which starts closed. Do not paste the full HTML into chat.

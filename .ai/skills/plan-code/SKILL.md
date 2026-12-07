@@ -6,7 +6,7 @@ description: >
   .hive/plans/. Use when the user wants to plan how to build something before
   implementing. Takes a design from /plan-design, a research doc, a ticket, or a
   plain description as input; none is required. For small changes use /plan-mini.
-allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(hive:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),AskUserQuestion,Read,Write,Edit,Task(*),Skill"
+allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev-parse:*),Bash(~/.claude/skills/research/scripts/doc-meta.sh),AskUserQuestion,Read,Write,Edit,Task(*),Skill"
 ---
 
 # Plan Code
@@ -69,9 +69,9 @@ Write to `.hive/plans/YYYY-MM-DD-description.md` using the template below.
   design from `/plan-design` exists, use its success criteria as input for what to
   verify; no one-to-one mapping is needed. Unit tests alone don't prove the change
   works -- include integration or e2e checks where the repo has them.
-- Use the Drive components in `~/.claude/skills/hive-drive/references/fences.md`:
-  `hive-tree` for Layout, `hive-calls` for a call path in Current State or
-  Architecture, `hive-forge` for linked issues and PRs, `mermaid` for component
+- Use the Drive components in `~/.claude/skills/drive/references/fences.md`:
+  `ktrlr-tree` for Layout, `ktrlr-calls` for a call path in Current State or
+  Architecture, `ktrlr-forge` for linked issues and PRs, `mermaid` for component
   graphs, and `[[wikilinks]]` for input docs. Read the reference before the first
   fence; a body that does not validate renders as an error.
 - Leave out sections that do not apply. A small change may need only Program
@@ -136,7 +136,7 @@ updates:
 ## Current State
 
 [What exists and the constraints that matter, with file:line refs. When the change
-hangs off a call path, show it as a `hive-calls` fence with `focus` on the call
+hangs off a call path, show it as a `ktrlr-calls` fence with `focus` on the call
 that changes.]
 
 ## Architecture
@@ -169,7 +169,7 @@ to reuse.]
 
 ## Layout
 
-```hive-tree
+```ktrlr-tree
 root: path/to/pkg
 files:
   - path: service.go
@@ -205,7 +205,7 @@ files:
 - Similar implementation: `path/to/file.ext:line`
 - Inputs: [[designs/YYYY-MM-DD-description]], [[research/YYYY-MM-DD-description]]
 
-```hive-forge
+```ktrlr-forge
 snapshot: YYYY-MM-DDTHH:MM
 items:
   - kind: issue
