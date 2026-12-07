@@ -45,5 +45,13 @@
     "light": "Gruvbox Light",
     "dark": "One Dark"
   },
-  "vim_mode": true
+  "vim_mode": true,
+  "context_servers": {
+    "solidcraft": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
+    }
+  }
 }

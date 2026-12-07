@@ -23,8 +23,12 @@
 "brew-cask:proton-drive" = "latest"
 "brew-cask:protonvpn" = "latest"
 "brew-cask:signal" = "latest"
+"brew-cask:tangency-labs/tap/solidcraft" = "latest"
 "brew-cask:transmit" = "latest"
 "brew-cask:zwift" = "latest"
+
+[bootstrap.brew.taps]
+"tangency-labs/tap" = "https://github.com/tangency-labs/homebrew-tap.git"
 
 # mise will not change the layout while any listed app is missing. Ktrlr.app
 # has no cask (it is installed by hand and updates itself), so a fresh Mac
