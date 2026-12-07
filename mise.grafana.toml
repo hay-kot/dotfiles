@@ -16,6 +16,16 @@
 [bootstrap.brew.taps]
 "hashicorp/tap" = "https://github.com/hashicorp/homebrew-tap.git"
 
+# mise will not change the layout while any listed app is missing. Ktrlr.app
+# has no cask (it is installed by hand and updates itself), so a fresh Mac
+# needs it installed before this applies.
+[bootstrap.macos.dock]
+apps = [
+  "/Applications/Zen.app",
+  "/Applications/Ktrlr.app",
+  "/Applications/Obsidian.app",
+]
+
 [tasks.mmdot]
 # @grafana only — personal-tagged secrets never render on the work machine
 description = "run mmdot (@grafana: vault-backed templates, then setup scripts)"

@@ -90,15 +90,7 @@ autohide = true
 autohide_delay = 0.0
 autohide_time_modifier = 0.0
 show_recents = false
-# mise will not change the layout while any listed app is missing. Hive.app
-# has no cask (it is installed by hand and updates itself), so a fresh Mac
-# needs it installed before this applies.
-apps = [
-  "/Applications/Ghostty.app",
-  "/Applications/Zen.app",
-  "/Applications/Obsidian.app",
-  "/Applications/Hive.app",
-]
+# apps is per machine: see mise.personal.toml and mise.grafana.toml.
 
 [bootstrap.macos.finder]
 show_pathbar = true

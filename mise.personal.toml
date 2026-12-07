@@ -26,6 +26,16 @@
 "brew-cask:transmit" = "latest"
 "brew-cask:zwift" = "latest"
 
+# mise will not change the layout while any listed app is missing. Ktrlr.app
+# has no cask (it is installed by hand and updates itself), so a fresh Mac
+# needs it installed before this applies.
+[bootstrap.macos.dock]
+apps = [
+  "/Applications/Zen.app",
+  "/Applications/Ktrlr.app",
+  "/Applications/Obsidian.app",
+]
+
 # nxnative runs third-party build scripts against prod.keys, so the checkout is
 # pinned to a commit that was read before it was trusted. To upgrade, review
 # `git log <old>..<new>` in the checkout, then bump ref. Pick a commit at least
