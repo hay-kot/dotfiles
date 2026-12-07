@@ -18,7 +18,7 @@ Wrap up a work session by organizing changes into logical commits, pushing the b
 
 - You are on a feature branch (not main). If on main, create a branch first and ask the user for a name.
 - The branch is yours. Do not pull or rebase from remote unless push is rejected.
-- Only update `hive hc` tasks that were explicitly worked on during this session.
+- Only update ktrl tasks that were explicitly worked on during this session.
 
 ## Workflow
 
@@ -59,20 +59,20 @@ Skip this step if only documentation or non-code files changed.
 
 ### Step 4: Update Task State
 
-Only for `hive hc` tasks explicitly worked on during this session:
+Only for ktrl tasks explicitly worked on during this session:
 
 ```bash
 # Mark completed tasks
-hive hc update <issue-id> --status done
+ktrl task update <task-id> --status done
 
 # Add progress notes to in-progress tasks
-hive hc comment <issue-id> "Progress: <what was done>"
+ktrl task comment <task-id> "Progress: <what was done>"
 
 # Create follow-up tasks for incomplete work
-hive hc create "Follow-up: description"
+ktrl task create "Follow-up: description" --parent-id <epic-id>
 ```
 
-Skip this step entirely if no `hive hc` tasks were part of this session.
+Skip this step entirely if no ktrl tasks were part of this session.
 
 ### Step 5: Push to Remote
 

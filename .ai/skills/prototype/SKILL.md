@@ -47,6 +47,6 @@ Reply with:
 ## 4. Capture the answer, then clean up
 
 - Record the verdict and its evidence where the work lives: the Decisions section of the plan or design doc when a planning skill called you, otherwise your reply.
-- A Logic demo is worth keeping as a shareable file: save it to `.hive/prototypes/YYYY-MM-DD-<slug>.html` (run `hive drive init` first if `.hive` is missing, never `mkdir`). In a hive session, open it with the hive-drive skill.
+- A Logic demo is worth keeping as a shareable file: save it to `.hive/prototypes/YYYY-MM-DD-<slug>.html` (run `ktrl drive init` first if `.hive` is missing, never `mkdir`). In a ktrlr session, open it beside the chat with `ktrl drive show prototypes/<filename>`.
 - Fold the validated decision into the real code when you build it. Rewrite prototype code to production standard; never promote it as-is.
 - Delete UI prototype files and the switcher from the working tree once a variant wins, or when the user is done with them.

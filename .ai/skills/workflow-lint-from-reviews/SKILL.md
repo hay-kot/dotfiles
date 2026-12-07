@@ -35,7 +35,7 @@ Run from the repo root:
 
 `$SCRATCH` is your scratchpad dir. The script writes one file per source and prints line counts:
 
-- `claude.txt` -- user turns from Claude Code transcripts in this repo and its hive session clones. Most corrections live here ("no, don't wrap that error", "we use X not Y").
+- `claude.txt` -- user turns from Claude Code transcripts in this repo and its ktrlr or hive session clones. Most corrections live here ("no, don't wrap that error", "we use X not Y").
 - `plannotator.md` -- annotations from plannotator plan, diff, and doc reviews.
 - `hive-reviews.md` -- agent review docs from the repo's Hive Drive `reviews/` folder. Treat findings the user acted on as stronger signal than raw agent findings.
 - `github.jsonl` -- human review and inline comments on merged PRs (bots filtered out).
@@ -102,7 +102,7 @@ Wire every rule into the existing lint task (`mi --ls`) so local runs and CI run
 
 ## 7. Report
 
-Save to `.hive/workflows/YYYY-MM-DD-lint-from-reviews.md` (if `.hive` is missing, run `hive drive init`, never `mkdir`). For each class: frequency, two or three representative quotes with sources, the route chosen, the rule ID and file, and the proof output. List the not-lintable classes with the AGENTS.md line you added.
+Save to `.hive/workflows/YYYY-MM-DD-lint-from-reviews.md` (if `.hive` is missing, run `ktrl drive init`, never `mkdir`). For each class: frequency, two or three representative quotes with sources, the route chosen, the rule ID and file, and the proof output. List the not-lintable classes with the AGENTS.md line you added.
 
 Present the class list and routes before writing rules if there are more than five custom rules planned, and let the user pick. Otherwise build them, one commit per rule, on a branch.
 

@@ -17,7 +17,7 @@ Use this when the change touches about 5 files or fewer and the scope is already
 clear. Use `/research` + `/plan-code` for cross-cutting changes, new patterns, or
 architectural decisions.
 
-`.hive` must be a symlink. If it is missing, run `hive drive init` -- never `mkdir`.
+`.hive` must be a symlink. If it is missing, run `ktrl drive init` -- never `mkdir`.
 
 ## Step 1: Investigate
 
@@ -93,9 +93,7 @@ files:
 ## Step 3: Finish
 
 ```bash
-hive todo add \
-  --title "Review plan: <short-description>" \
-  --uri "review://.hive/plans/<filename>"
+ktrl drive show plans/<filename>   # in a ktrlr session: opens it beside the chat; skip outside one
 ```
 
 Give the user the plan path, a 2-4 bullet summary of the files and steps, and any

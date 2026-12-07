@@ -1,15 +1,15 @@
 ---
-name: plan-to-hc
+name: plan-to-task
 description: >
-  Create a hive hc epic from the current plan file, inserting the ENTIRE PLAN TEXT
+  Create a ktrl task epic from the current plan file, inserting the ENTIRE PLAN TEXT
   into the epic and creating subtasks to track all work items.
-allowed-tools: "Read,Bash(hive hc:*),Bash(echo:*),Bash(bpcopy:*),Bash(cat:*)"
+allowed-tools: "Read,Bash(ktrl task:*),Bash(echo:*),Bash(bpcopy:*),Bash(cat:*)"
 disable-model-invocation: true
 ---
 
-# Plan to Hive HC
+# Plan to ktrl task
 
-Converts a Claude Code plan file into a hive hc epic with subtasks.
+Converts a Claude Code plan file into a ktrl task epic with subtasks.
 
 ## Instructions
 
@@ -19,18 +19,18 @@ When this command is invoked:
 
 2. **Extract the plan content**: Get the ENTIRE TEXT of the plan
 
-3. **Create a hive hc epic with subtasks**: Use the **bulk JSON stdin format** to create the epic and all subtasks in a single command. This avoids shell escaping issues with `--desc`.
+3. **Create the epic with subtasks**: Use the **JSON stdin format** to create the epic and all subtasks in a single call. This avoids shell escaping issues with `--desc`.
 
-   Build a JSON object and pipe it to `hive hc create`:
+   Build a JSON object and pipe it to `ktrl task create --input -`:
    ```bash
-   cat <<'JSONEOF' | hive hc create
+   cat <<'JSONEOF' | ktrl task create --input -
    {
      "title": "Epic title here",
      "type": "epic",
      "desc": "Full plan text here (escaped for JSON)",
      "children": [
-       {"title": "Step 1: ...", "type": "task"},
-       {"title": "Step 2: ...", "type": "task", "desc": "details"}
+       {"title": "Step 1: ...", "ref": "s1"},
+       {"title": "Step 2: ...", "desc": "details", "blockers": ["s1"]}
      ]
    }
    JSONEOF
@@ -39,6 +39,7 @@ When this command is invoked:
    - The epic description must contain the COMPLETE plan text
    - Each major work item becomes a child task
    - Use clear, actionable titles for subtasks
+   - `repo` defaults to the calling ktrlr session's repo; outside a ktrlr session, set `"repo": "owner/repo"` on the epic
 
    **CRITICAL**: Do NOT use `--desc` flag for long text. Always use the JSON stdin format: plan text breaks shell quoting, and the flags create only one item.
 
@@ -51,4 +52,4 @@ When this command is invoked:
 - The epic description must contain the COMPLETE plan text
 - Subtasks should capture all trackable work items from the plan
 - Escape the plan text properly for JSON (newlines as `\n`, quotes as `\"`)
-- Preserve any dependencies or sequential ordering from the plan: give a task a `"ref"` label and list it in a later task's `"blockers"` array (see `hive hc create --help`)
+- Preserve any dependencies or sequential ordering from the plan: give a task a `"ref"` label and list it in a later task's `"blockers"` array (see `ktrl task create --help`)

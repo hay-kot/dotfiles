@@ -14,13 +14,13 @@ allowed-tools: "Bash(git status:*),Bash(git log:*),Bash(git diff:*),Bash(git rev
 Agree with the user on what to build and why it matters. Stay out of the how:
 architecture, contracts, signatures, and file layout belong to `/plan-code`.
 
-`.hive` must be a symlink. If it is missing, run `hive drive init` -- never `mkdir`.
+`.hive` must be a symlink. If it is missing, run `ktrl drive init` -- never `mkdir`.
 
 ## Context
 
 Read whatever the user gives you in full: a ticket, a rough idea, a research doc,
 screenshots. If the user points at an existing doc without a path, run
-`hive drive ls` to find it -- Glob does not follow the `.hive` symlink. Then look at
+`find .hive/ -type f` to find it -- Glob does not follow the `.hive` symlink. Then look at
 the product only as far as the design needs it -- current flows, UI or CLI
 conventions, the terms users already see. This is not a research pass. If the user
 wants one, they will run `/research`.
@@ -129,9 +129,7 @@ fence.]
 ## Finish
 
 ```bash
-hive todo add \
-  --title "Review design: <description>" \
-  --uri "review://.hive/designs/<filename>"
+ktrl drive show designs/<filename>   # in a ktrlr session: opens it beside the chat; skip outside one
 ```
 
 Give the user the path and a short summary. Iterate in the same file and add an

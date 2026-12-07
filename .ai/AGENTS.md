@@ -29,7 +29,7 @@ Prioritize clarity and brevity over sounding impressive.
 
 ### Line wrapping
 
-Don't hard-wrap prose in Markdown that people read rendered: docs, plans, research, Hive Drive documents, PR and issue bodies. Put each paragraph and list item on one line. GitHub bodies and the Hive Drive viewer turn every newline into a line break, so wrapped text renders as a ragged column. When editing an existing file, follow its wrapping. Commit messages and code comments wrap as usual.
+Don't hard-wrap prose in Markdown that people read rendered: docs, plans, research, Drive documents, PR and issue bodies. Put each paragraph and list item on one line. GitHub bodies and the Drive reader turn every newline into a line break, so wrapped text renders as a ragged column. When editing an existing file, follow its wrapping. Commit messages and code comments wrap as usual.
 
 ## Architecture Preferences
 
@@ -65,21 +65,21 @@ Never write comments that:
   When refactoring, never leave comments describing code that was removed
   in the same PR.
 
-## Hive Drive
+## Drive
 
-Store generated documents (plans, research, notes) in `.hive/`, the repo's Hive Drive space.
+Store generated documents (plans, research, notes) in `.hive/`, the repo's Drive space.
 
-`.hive` must ONLY be a symlink, never a regular directory. If it doesn't exist, run `hive drive init` — never `mkdir`. Once the symlink exists, subdirectories (`plans/`, `research/`, etc.) can be created normally.
+`.hive` must ONLY be a symlink, never a regular directory. If it doesn't exist, run `ktrl drive init` — never `mkdir`. Once the symlink exists, subdirectories (`plans/`, `research/`, etc.) can be created normally.
 
-To find `.hive/` documents, run exactly `hive drive ls` (no arguments, no piping) — Glob and standard `ls` do not follow the symlink and fail silently. Then Read the full path from the output.
+To find `.hive/` documents, run `find .hive/ -type f` (keep the trailing slash) — Glob does not follow the symlink and fails silently. Then Read the full path from the output.
 
-In a hive session, the `hive-drive` MCP server writes documents to Drive and opens them as tabs beside the chat, with fuller HTML rendering than the terminal. Use it for output that reads better rendered: tables, side-by-side comparisons, stat summaries, diagrams, reports. Load the `hive-drive` skill before the first write. It also covers `hive drive push` and `share`. Markdown docs render `hive-tree` (file trees), `hive-calls` (call paths), and `hive-forge` (PR and issue cards) fences and `[[wikilinks]]`. The skill's `references/fences.md` has the format.
+In a ktrlr session, ktrlr's Drive reader shows `.hive/` documents beside the chat, with fuller rendering than the terminal. Use it for output that reads better rendered: tables, side-by-side comparisons, stat summaries, diagrams, reports. Write the file, then open it with `ktrl drive show <path relative to .hive>`. Load the `hive-drive` skill before the first write. Markdown docs render `hive-tree` (file trees), `hive-calls` (call paths), and `hive-forge` (PR and issue cards) fences and `[[wikilinks]]`. The skill's `references/fences.md` has the format.
 
-When you review a hive session's branch, you can put the findings inline in Hive Desktop's Changes view with `hive review diff put`. The `review` skill covers the format.
+When you review a ktrlr session's branch, you can put the findings inline in ktrlr's diff view with `ktrl review put`. The `review` skill covers the format.
 
 ## Work Tracking
 
-- `hive hc` — track work and manage tasks across sessions. Create issues for non-trivial tasks, update status as work progresses, organize with epics and parent/child hierarchy.
+- `ktrl task` — track work and manage tasks across sessions. Create tasks for non-trivial work, update status as work progresses, organize with epics and parent/child hierarchy. (`hc` is herdr-core, the terminal runner, not task tracking.)
 - `ghissues` — LLM-friendly GitHub issue summaries; prefer over raw `gh issue list`. No arguments for the current repo, `--repo owner/name` for an explicit repo.
 - `ghcomments` — LLM-friendly PR feedback (reviews, inline comments with file:line and resolved/outdated status, conversation comments); prefer over raw `gh`. No arguments for the current branch's PR, `<number>` for a specific PR, `--type inline --unresolved` for feedback that still needs addressing.
 

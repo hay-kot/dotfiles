@@ -15,13 +15,13 @@ Decide how to build the change at the level of structure and contracts. The plan
 fixes the shapes; the implementer writes the bodies and picks the order of work.
 Write the plan yourself -- you hold the context and the decisions.
 
-`.hive` must be a symlink. If it is missing, run `hive drive init` -- never `mkdir`.
+`.hive` must be a symlink. If it is missing, run `ktrl drive init` -- never `mkdir`.
 
 ## Step 1: Context
 
 Read whatever the user gives you in full: a design from `/plan-design`, a research
 doc from `/research`, a ticket, or a description. None is required. If the user
-points at an existing doc without a path, run `hive drive ls` to find it -- Glob
+points at an existing doc without a path, run `find .hive/ -type f` to find it -- Glob
 does not follow the `.hive` symlink. If a
 doc's `commit` differs from HEAD, run `git diff --stat <commit>..HEAD` and re-read
 the changed files that matter.
@@ -105,9 +105,7 @@ Fix the issues that hold up. If a fix changes a decision the user made, ask firs
 ## Step 5: Present
 
 ```bash
-hive todo add \
-  --title "Review plan: <description>" \
-  --uri "review://.hive/plans/<filename>"
+ktrl drive show plans/<filename>   # in a ktrlr session: opens it beside the chat; skip outside one
 ```
 
 Give the user the path, a short summary of the approach, and what the review changed

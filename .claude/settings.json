@@ -16,8 +16,7 @@
     "allow": [
       "Read(.hive/**/*)",
       "Bash(basename:*)",
-      "Bash(hive drive init)",
-      "Bash(hive drive ls)",
+      "Bash(ktrl drive init)",
       "Bash(npm run lint)",
       "Bash(npm run test:*)",
       "Bash(make test)",
@@ -84,6 +83,9 @@
       "Bash(pwd)",
       "Bash(echo:*)",
       "Bash(hive:*)",
+      "Bash(ktrl drive:*)",
+      "Bash(ktrl task:*)",
+      "Bash(ktrl review:*)",
       "Bash(go doc:*)",
       "Bash(go mod:*)",
       "Bash(go list:*)",
@@ -110,7 +112,7 @@
       "Bash(teaapi curl https:*)",
       "WebSearch",
       "WebFetch",
-      "Skill(plan-to-hc)"
+      "Skill(plan-to-task)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
@@ -130,19 +132,12 @@
   },
   "enabledPlugins": {
     "scaffold@hay-kot-scaffold": false,
-    "hive-hooks@hive": false,
     "agento11y-claude-code@agento11y": true,
     "cc-plugin-diff@builtin": false,
     "cc-plugin-telemetry@builtin": false,
     "cc-plugin-plugin-authoring@builtin": false
   },
   "extraKnownMarketplaces": {
-    "hive": {
-      "source": {
-        "source": "github",
-        "repo": "colonyops/hive"
-      }
-    },
     "hay-kot-scaffold": {
       "source": {
         "source": "github",

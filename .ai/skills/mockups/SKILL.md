@@ -83,7 +83,7 @@ Do not use Hive Canvas `hv-` classes. They do not apply to standalone HTML docum
 
 Do not show the mockup before looking at rendered snapshots yourself. Source review and HTML validation do not catch collapsed columns, accidental clipping, broken responsive states, or unusable whitespace.
 
-1. Keep the draft as a local HTML file (copied from the shell template). With the Hive Drive MCP tools, use a temporary file and pass its contents to `document_put` after the check. With the CLI fallback, the `.hive` file itself is the draft.
+1. Keep the draft as the `.hive/mockups/...` HTML file itself (copied from the shell template).
 2. Run the bundled snapshot helper:
 
    ```bash
@@ -106,31 +106,19 @@ If Node or a compatible Chrome/Chromium browser is unavailable, use an existing 
 
 Legacy `tidy` is not a useful gate for these HTML5 mockups. The rendered snapshots are the acceptance check.
 
-## Save with Hive Drive
+## Save to Drive
 
-Use the Hive Drive MCP tools when they are available, and follow the `hive-drive` skill for sessions and tabs. The server may be named `hive-drive` or its legacy name, `hive-canvas`.
-
-1. Set `caller` to `$HIVE_AGENT_SESSION` when it is present. Otherwise use the absolute output of `pwd`. Never guess or reuse a caller value.
-2. Use `document_list` on `mockups` before choosing a path. If continuing an existing mockup, use `document_get` before replacing it.
-3. Write the visually checked page with `document_put` to:
+1. Confirm `.hive` is a symlink. If it is missing, run `ktrl drive init`. Never create `.hive` as a directory.
+2. List `.hive/mockups/` before choosing a path (run `find .hive/ -type f`; Glob does not follow the symlink). If continuing an existing mockup, read it before replacing it.
+3. Write the page to:
 
    ```text
-   mockups/YYYY-MM-DD-<short-artifact-slug>.html
+   .hive/mockups/YYYY-MM-DD-<short-artifact-slug>.html
    ```
 
    Keep the same path for revisions in the same design thread.
-4. After the write succeeds, call `tab_open` with `view: drive` and that `path`. Leave `placement` at its default, `behind`, so the mockup opens as a new tab in the session without taking the screen. Open once, when the artifact is ready to inspect, not after every edit.
-
-Do not use the shared `global` space as a fallback. It has no session pane to open.
-
-## CLI fallback
-
-If Hive Drive document tools are unavailable:
-
-1. Confirm `.hive` is a symlink. If it is missing, run `hive drive init`. Never create `.hive` as a directory.
-2. Create `.hive/mockups/` and write the same dated HTML path there.
-3. Complete the bounded visual check against the `.hive` HTML file.
-4. Report the exact `.hive/mockups/...` path in chat. Do not open it with a `hive://` link: that raises Hive Desktop and leaves the session for the Drive page.
+4. After the bounded visual check passes, open it once beside the session with `ktrl drive show mockups/<filename>` (ktrlr sessions only; it opens as a background tab). Not after every edit.
+5. Report the exact `.hive/mockups/...` path in chat.
 
 ## Iteration
 

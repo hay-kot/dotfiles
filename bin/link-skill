@@ -1,15 +1,15 @@
 #!/bin/bash
-# Usage: link-skill.sh <skill-dir> <name>
+# Usage: link-skill <skill-dir> <name>
 # Links a skill directory into .claude/skills/<name> of the current checkout
 # and hides it from git through .git/info/exclude, so a repo gets a personal
-# skill without a committed file. Run as a hive rule command.
+# skill without a committed file. Run as a ktrlr (or hive) rule setup command.
 #
 # A missing skill only warns: an optional skill must not fail session creation.
 
 set -euo pipefail
 
-src="${1:?usage: link-skill.sh <skill-dir> <name>}"
-name="${2:?usage: link-skill.sh <skill-dir> <name>}"
+src="${1:?usage: link-skill <skill-dir> <name>}"
+name="${2:?usage: link-skill <skill-dir> <name>}"
 
 if [ ! -f "$src/SKILL.md" ]; then
     echo "link-skill: no SKILL.md in $src; skipping $name" >&2

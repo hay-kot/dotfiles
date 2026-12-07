@@ -5,7 +5,7 @@ description: >
   review and act on the returned annotations. Use when the user says "review the
   plan", "open the doc in plannotator", "let me annotate the research", "review
   the latest doc", or returns to a session to gate work the agent produced.
-allowed-tools: "Bash(plannotator:*),Bash(hive drive ls),Bash(ls:*),Bash(find:*),Bash(stat:*),Read"
+allowed-tools: "Bash(plannotator:*),Bash(ktrl drive init),Bash(ls:*),Bash(find:*),Bash(stat:*),Read"
 disable-model-invocation: true
 ---
 
@@ -31,7 +31,7 @@ approves or denies, and returns their feedback as command output.
 
 To find the newest file, use `find` with `-printf` (or `stat` on macOS) and pick
 the highest mtime. Resolve `.hive/` via the symlink — do NOT use Glob, it won't
-follow it. If the symlink doesn't exist, run `hive drive init` first.
+follow it. If the symlink doesn't exist, run `ktrl drive init` first.
 
 If no candidate file is found, tell the user which directory was empty and stop.
 Don't guess a path.
@@ -61,5 +61,5 @@ Don't ask the user to copy the command into a terminal — run it yourself.
 - Plannotator returns its result on the same CLI invocation, so the agent sees
   the annotations in the next tool turn — no polling, no separate hook.
 - If the user wants async review (close the session, come back later), they
-  should use `hive todo add --uri "review://<path>"` instead — that's a different
-  workflow and not what this skill is for.
+  should open it in ktrlr's Drive with `ktrl drive show <path>` and comment there
+  instead — that's a different workflow and not what this skill is for.

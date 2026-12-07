@@ -96,8 +96,6 @@ test("footer renders shell and goal statuses within narrow terminal widths", asy
         new Map([
           ["shells", "shells (2)"],
           ["goal", "/goal active | 3/20 turns\nprogress"],
-          ["hive-active-task", "hc-demo active task"],
-          ["hive-inbox", "Hive inbox"],
         ]),
     });
   };
@@ -110,7 +108,6 @@ test("footer renders shell and goal statuses within narrow terminal widths", asy
   assert.match(footer.render(20)[0], /shells \(2\)/);
   assert.match(output, /\/goal active/);
   assert.match(output, /turns progress/);
-  assert.doesNotMatch(output, /hc-demo|Hive inbox/);
   for (const width of [1, 5, 20, 80]) {
     for (const line of footer.render(width))
       assert.ok(tui.visibleWidth(line) <= width);

@@ -75,7 +75,7 @@ Do not flag:
 
 ## 4. Report and gate
 
-Save to `.hive/workflows/YYYY-MM-DD-prune-tests.md` (if `.hive` is missing, run `hive drive init`, never `mkdir`). Group by action:
+Save to `.hive/workflows/YYYY-MM-DD-prune-tests.md` (if `.hive` is missing, run `ktrl drive init`, never `mkdir`). Group by action:
 
 - **Delete** -- with the evidence (subsumed-by test name, or the pseudo-test result).
 - **Merge** -- the tests that become one table, and the new test name.

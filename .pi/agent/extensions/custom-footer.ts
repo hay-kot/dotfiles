@@ -115,12 +115,8 @@ export default function (pi: ExtensionAPI) {
               width,
             ),
           ];
-          // Hive already renders its task and inbox as editor widgets.
           const statuses = [...extensionStatuses]
-            .filter(
-              ([key]) =>
-                !["shells", "hive-active-task", "hive-inbox"].includes(key),
-            )
+            .filter(([key]) => key !== "shells")
             .sort(([a], [b]) => a.localeCompare(b))
             .map(([, text]) => text.replace(/[\r\n\t]/g, " "));
           for (const status of statuses) {

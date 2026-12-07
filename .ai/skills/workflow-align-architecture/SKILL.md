@@ -31,7 +31,7 @@ How the scope applies here:
 
 Take the rules from the repo, not from general knowledge. Look in this order:
 
-1. ADRs, design docs, README, AGENTS.md, CLAUDE.md, and `hive drive ls` for plans or research that state an architecture.
+1. ADRs, design docs, README, AGENTS.md, CLAUDE.md, and `find .hive/ -type f` for plans or research that state an architecture.
 2. Existing boundary config: go-arch-lint, arch-go, depguard, dependency-cruiser, import-linter, Deptrac, Packwerk, ArchUnit, eslint import rules.
 3. Directory and package names (`domain`, `ports`, `adapters`, `usecase`, `infra`, `repository`, `aggregate`, `command`, `query`).
 4. `git log` for refactors that moved code toward a structure. The most recent deliberate refactor usually shows the intent best.
@@ -75,7 +75,7 @@ Give the convergence ratio for each pattern (for example 14 of 18 services use t
 
 ## 4. Report and gate
 
-Save to `.hive/workflows/YYYY-MM-DD-align-architecture.md` (if `.hive` is missing, run `hive drive init`, never `mkdir`). Include:
+Save to `.hive/workflows/YYYY-MM-DD-align-architecture.md` (if `.hive` is missing, run `ktrl drive init`, never `mkdir`). Include:
 
 - The intended model with evidence, and whether it was stated or inferred.
 - The dependency graph summary: convergences, divergences, absences per component. A diagram helps here.

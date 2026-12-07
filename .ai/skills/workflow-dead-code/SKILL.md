@@ -64,7 +64,7 @@ Sort into:
 - **T2 quick merges** -- duplicate helpers with matching behavior.
 - **T3 needs a call** -- exported API, duplicates with subtly different behavior, anything touched by reflection or config.
 
-Save to `.hive/workflows/YYYY-MM-DD-dead-code.md` (if `.hive` is missing, run `hive drive init`, never `mkdir`) with the evidence for each item. Apply T1 without waiting, in one commit per area (package or app), as long as each commit stays under ~300 lines. Gate only a single deletion over ~500 lines. A global run is almost always large and spans many packages, so don't gate on the total. Stop and ask before T2 and T3.
+Save to `.hive/workflows/YYYY-MM-DD-dead-code.md` (if `.hive` is missing, run `ktrl drive init`, never `mkdir`) with the evidence for each item. Apply T1 without waiting, in one commit per area (package or app), as long as each commit stays under ~300 lines. Gate only a single deletion over ~500 lines. A global run is almost always large and spans many packages, so don't gate on the total. Stop and ask before T2 and T3.
 
 ## 4. Apply
 

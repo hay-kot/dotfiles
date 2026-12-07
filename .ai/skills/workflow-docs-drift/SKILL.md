@@ -60,7 +60,7 @@ Label each result **accurate**, **stale** (doc is wrong), **undocumented** (code
 - Add short entries for undocumented user-facing features only where the doc already has a matching section. Don't write new docs sections unprompted.
 - Leave **unclear** items for the user.
 
-Save to `.hive/workflows/YYYY-MM-DD-docs-drift.md` (if `.hive` is missing, run `hive drive init`, never `mkdir`). Commit with a `docs:` prefix: one commit per doc on a small run, one per doc area (agent rules, reference, help articles) on a global run.
+Save to `.hive/workflows/YYYY-MM-DD-docs-drift.md` (if `.hive` is missing, run `ktrl drive init`, never `mkdir`). Commit with a `docs:` prefix: one commit per doc on a small run, one per doc area (agent rules, reference, help articles) on a global run.
 
 ## Follow-ups
 

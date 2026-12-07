@@ -36,9 +36,9 @@ Critical and Major need level 4 or 5. Level 3 goes under Unproven. Design and Co
 
 **Scope.** Default base branch `main`; an argument replaces it. For a branch, the scope is `git diff <base>...HEAD` plus uncommitted changes. For a PR number, fetch it with `git fetch origin pull/<n>/head` and review that commit against its base. Detect the languages from the changed files.
 
-**Intent.** Restate in two to four plain sentences what the change is for and what must stay true. Build it from the user's message, the commits, the PR description, the plan, and the `hive hc` task the work tracks. If the intent is unclear and the user is present, ask. Otherwise state your assumption in the report.
+**Intent.** Restate in two to four plain sentences what the change is for and what must stay true. Build it from the user's message, the commits, the PR description, the plan, and the `ktrl task` the work tracks. If the intent is unclear and the user is present, ask. Otherwise state your assumption in the report.
 
-**Spec.** Look for the document the change implements: a plan or design in `.hive/plans/` or `.hive/designs/` (run `hive drive ls`; Glob does not follow the symlink) that matches the branch or topic, the `hive hc` task, the PR's linked issue, or a path the user gave. With none, report "no spec" and skip the Spec concern.
+**Spec.** Look for the document the change implements: a plan or design in `.hive/plans/` or `.hive/designs/` (run `find .hive/ -type f`; Glob does not follow the symlink) that matches the branch or topic, the `ktrl task`, the PR's linked issue, or a path the user gave. With none, report "no spec" and skip the Spec concern.
 
 ## Step 2 -- Review worktree
 
@@ -205,7 +205,7 @@ Default to the lower severity when unsure.
 
 Copy the repro scripts worth keeping into the report's "Before you merge" section. Then remove the worktrees with `git worktree remove --force "$dir"`.
 
-Save the report to `.hive/reviews/YYYY-MM-DD-<slug>.md` (slug from the branch or scope). If `.hive` is not a symlink, run `hive drive init` first; never create it as a plain directory. Use the lowercase `reviews/` directory so tooling can aggregate reviews.
+Save the report to `.hive/reviews/YYYY-MM-DD-<slug>.md` (slug from the branch or scope). If `.hive` is not a symlink, run `ktrl drive init` first; never create it as a plain directory. Use the lowercase `reviews/` directory so tooling can aggregate reviews.
 
 ```yaml
 ---
@@ -219,28 +219,26 @@ tags: [component, topic]
 ---
 ```
 
-## Step 8 -- Post inline in Hive Desktop
+## Step 8 -- Post inline in Ktrlr
 
-In a hive session, also put the findings on the branch diff. Hive Desktop shows them inline in the session's Changes view. The user dismisses the ones they disagree with and sends the rest, with their own comments, to the session's agent. Do this only when the review covered the session's own branch against its base. Skip it for a PR or another diff, because the line numbers will not match.
+In a ktrlr session (`KTRLR_SESSION` is set), also put the findings on the branch diff. Ktrlr shows them inline in the session's diff view. The user dismisses the ones they disagree with and sends the rest, with their own comments, to the session's agent. Do this only when the review covered the session's own branch against its base. Skip it for a PR or another diff, because the line numbers will not match.
 
 ```bash
-hive review diff put <<'JSON'
+ktrl review put --author claude --input - <<'JSON'
 {
-  "author": "claude",
   "summary": "<overview sentence> Verdict: REQUEST CHANGES.",
   "comments": [
-    {"path": "auth.go", "startLine": 45, "severity": "issue",
+    {"path": "auth.go", "start_line": 45, "severity": "issue",
      "text": "Swallowed error: the caller sees success on failure. Proof: go test ./auth -run TestCreateUserError printed 'expected error, got nil'. Fix: return fmt.Errorf(\"creating user: %w\", err)"}
   ]
 }
 JSON
 ```
 
-- Set `author` to your agent's name (`claude`, `pi`, ...).
+- Set `--author` to your agent's name (`claude`, `pi`, ...).
 - Write one comment per finding. Map severity: Critical and Major to `issue`, Minor to `suggestion`, Nit and Unproven to `note`. Start an Unproven comment with "Unproven:". Leave out dropped and pre-existing findings.
-- Line numbers count the branch's version of the file. Add `endLine` for a range. For removed code, add `"startSide": "deletions"` and use the base's line numbers. For a whole-file comment, use `"kind": "file"` with no lines.
+- Line numbers count the branch's version of the file. Add `end_line` for a range. For removed code, add `"start_side": "deletions"` and use the base's line numbers. For a whole-file comment, use `"kind": "file"` with no lines.
 - Write `text` for the agent that will act on it: the problem, the proof, and the fix.
-- A later put from the same `author` replaces the earlier review, so always put the whole review.
+- Every put adds a new review; a later put never replaces an earlier one. Put the whole review once.
 - A refused review stores nothing and lists each comment to fix. Fix those and put again.
-- The `diff_review_put` tool on the `hive-drive` MCP server takes the same fields plus `caller`.
-- If the command answers `not in a hive session`, skip this step.
+- If `KTRLR_SESSION` is unset, or the session is on the default branch, skip this step.

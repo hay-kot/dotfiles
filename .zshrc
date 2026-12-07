@@ -1,4 +1,4 @@
-# Launchers (Hive Desktop, tmux popups, editors) run `zsh -lic 'cmd'` to pick up
+# Launchers (tmux popups, editors) run `zsh -lic 'cmd'` to pick up
 # the environment this file sets. They never reach a prompt, so skip the line
 # editor setup (plugins, completions, prompt, key bindings): it costs ~200ms
 # before the command even starts.
@@ -330,18 +330,6 @@ export GUM_CONFIRM_SELECTED_FOREGROUND="#9ece6a" # Tokyo Night green
 export GUM_CONFIRM_UNSELECTED_FOREGROUND="#545c7e" # Tokyo Night comment
 
 alias k="kubectl"
-
-unalias hv 2>/dev/null
-hv() {
-    if [[ -f "$HOME/.shell.env" ]]; then
-        set -a
-        source "$HOME/.shell.env"
-        set +a
-    fi
-
-    tmux set-environment -g HIVE_DEFAULT_AGENT "${HIVE_DEFAULT_AGENT:-claude}"
-    tmux new-session -As hive "HIVE_DEFAULT_AGENT=${HIVE_DEFAULT_AGENT:-claude} hive"
-}
 
 
 k9z() {

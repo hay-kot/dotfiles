@@ -6,14 +6,14 @@ Hive Drive markdown documents (`.md`) render three fenced components and `[[wiki
 
 | Surface | Fences | Wikilinks |
 | --- | --- | --- |
-| Hive Desktop Drive tab | Component | Link |
+| ktrlr Drive reader | Component (rendering in progress, t-b90rbfo3) | Link |
 | Drive server share link (`hive drive share`) | Component | Plain text |
 | GitHub and Gitea PR, issue, and comment bodies | YAML code block | Plain text |
-| Hive TUI, terminal, Obsidian, Plannotator | YAML code block | Plain text |
-| Chat messages, `hive hc` task text | YAML code block | Plain text |
+| Terminal, Obsidian, Plannotator | YAML code block | Plain text |
+| Chat messages, `ktrl task` text | YAML code block | Plain text |
 | HTML Drive documents (`.html`) | Not parsed | Not parsed |
 
-Write a fence so its YAML still reads as a plain code block, because most readers outside Hive Desktop see it that way.
+Write a fence so its YAML still reads as a plain code block, because most readers outside the Drive reader see it that way.
 
 ## Rules for every fence
 
@@ -147,7 +147,7 @@ Link to another document in the same Drive space:
 
 - The path is relative to the space root, not to `.hive/` in the checkout: write `[[plans/x]]`, not `[[.hive/plans/x]]`.
 - Inside a table cell, escape the alias pipe as `\|`.
-- A link that matches nothing shows as plain text, so check the target with `hive drive ls`.
+- A link that matches nothing shows as plain text, so check the target with `find .hive/ -type f`.
 - Front matter is YAML, not markdown. Keep plain paths there (`research: .hive/research/x.md`) and put the wikilink in the body.
 - A share link holds one document, so wikilinks show as plain text there. In a doc meant for `hive drive share`, write the target name in words too.
 

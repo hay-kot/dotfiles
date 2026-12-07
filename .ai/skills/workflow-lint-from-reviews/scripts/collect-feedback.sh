@@ -7,7 +7,7 @@
 #
 # Sources (each skipped silently when absent):
 #   claude.txt       user turns from Claude Code transcripts of this repo,
-#                    including hive session clones (<name>-<6 chars>)
+#                    including ktrlr and hive session clones (<name>-<6 chars>)
 #   plannotator.md   annotations from ~/.plannotator/feedback and history submissions
 #   hive-reviews.md  review docs in the repo's Hive Drive (.hive/reviews)
 #   github.jsonl     PR review and inline comments from merged PRs (gh)
@@ -22,7 +22,7 @@ remote=$(git remote get-url origin 2>/dev/null || true)
 slug=$(printf '%s' "$remote" | sed -E 's#\.git$##; s#^.*[:/]([^/]+/[^/]+)$#\1#')
 name=$(basename "${slug:-$root}")
 
-# Hive clones live at ~/.local/share/hive/repos/<name>-<id>; Claude Code
+# Session clones live at ~/.local/share/{ktrlr,hive}/repos/<name>-<id>; Claude Code
 # names project dirs after the cwd with every non-alphanumeric char as "-".
 name_re="(-${name}|-${name}-[a-z0-9]{6})$"
 
@@ -56,7 +56,7 @@ done
 : >"$out/hive-reviews.md"
 # The main checkout often has no .hive link while its session clones do; all
 # of them point at the same Drive space, so dedupe on the resolved path.
-for link in "$root/.hive" ~/.local/share/hive/repos/"$name"-*/.hive; do
+for link in "$root/.hive" ~/.local/share/{ktrlr,hive}/repos/"$name"-*/.hive; do
   [ -L "$link" ] && [ -d "$link/reviews" ] && (cd -P "$link/reviews" && pwd)
 done | sort -u | while read -r dir; do
   find "$dir" -type f -name '*.md' -mtime "-$days" -exec sh -c 'for f; do printf -- "--- %s\n" "$f"; cat "$f"; echo; done' _ {} +

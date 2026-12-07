@@ -31,7 +31,7 @@ secret() {
 }
 
 # The origin remote names the repository even in clones whose directory
-# names do not, such as hive session checkouts.
+# names do not, such as ktrlr session checkouts.
 repo_name() {
   local remote
   remote=$(git remote get-url origin 2>/dev/null || true)
