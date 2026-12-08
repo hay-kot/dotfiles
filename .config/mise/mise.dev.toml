@@ -70,7 +70,7 @@ sccache = "0.20.1"          # shared rust compile cache (~/.cargo/config.toml ru
 "go:github.com/google/go-jsonnet/cmd/jsonnetfmt" = "v0.22.0"
 
 # AI Planning Tools
-"github:backnotprop/plannotator" = { version = "v0.29.6", matching = "plannotator-" }
+"github:backnotprop/plannotator" = { version = "v0.29.10", matching = "plannotator-" }
 
 # Personal Go Tools
 "go:github.com/hay-kot/mdparse" = "v0.1.1"
