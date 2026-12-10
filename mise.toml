@@ -74,7 +74,7 @@ run = "node tests/pi/check.mjs"
 
 [tasks."pi:fmt"]
 description = "Format local Pi extension changes and tests"
-run = "prettier --write .pi/agent/extensions/ask-user-question.ts .pi/agent/extensions/custom-footer.ts .pi/agent/extensions/background-shell/*.ts .pi/agent/extensions/goal/*.ts tests/pi/*.mjs"
+run = "prettier --write .pi/agent/extensions/ask-user-question.ts .pi/agent/extensions/claude-mcp-json.ts .pi/agent/extensions/custom-footer.ts .pi/agent/extensions/background-shell/*.ts .pi/agent/extensions/goal/*.ts tests/pi/*.mjs"
 
 [tasks.xcode]
 description = "setups software update and enables xcode"

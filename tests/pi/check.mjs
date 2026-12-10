@@ -38,6 +38,7 @@ try {
       },
       files: [
         ".pi/agent/extensions/ask-user-question.ts",
+        ".pi/agent/extensions/claude-mcp-json.ts",
         ".pi/agent/extensions/custom-footer.ts",
         ".pi/agent/extensions/background-shell/index.ts",
         ".pi/agent/extensions/background-shell/jobs.ts",
