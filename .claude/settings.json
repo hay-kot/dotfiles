@@ -7,7 +7,16 @@
   "syncClaudeAiSkills": false,
   "env": {
     "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
-    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "0",
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
+    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "CLAUDE_CODE_ENABLE_AWAY_SUMMARY": "0",
+    "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false",
+    "CLAUDE_CODE_SEND_FEEDBACK": "0",
+    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1",
+    "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1",
+    "CLAUDE_CODE_DISABLE_SHIP": "1",
+    "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES": "1",
     "EDITOR": "nvim",
     "CLAUDE_CODE_SCROLL_SPEED": "3"
   },
@@ -161,10 +170,10 @@
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "switchModelsOnFlag": false,
+  "crossSessionInbound": "accept",
   "agentPushNotifEnabled": true,
   "gitAttribution": false,
   "feedbackSurveyState": {
     "lastShownTime": 1754268608812
-  },
-  "crossSessionInbound": "accept"
+  }
 }
