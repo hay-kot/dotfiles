@@ -1,11 +1,5 @@
 # Dev layer — shared by both Macs (personal + grafana).
 
-[env]
-# mise reads taps through the GitHub API, and this private tap answers 403
-# (grafana org SSO). The mmdot setup pass installs it through the Homebrew CLI
-# instead, which clones the tap with git credentials.
-BREW_ESCAPE_FORMULAS = "grafana/grafana/agento11y"
-
 # Finder Quick Actions (right-click > Quick Actions). Mac-only, so they live
 # here rather than in the base [dotfiles]. Each .workflow bundle is linked
 # whole: Automator loads a workflow through NSFileWrapper, which aborts when

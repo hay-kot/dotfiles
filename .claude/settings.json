@@ -140,7 +140,6 @@
   },
   "enabledPlugins": {
     "scaffold@hay-kot-scaffold": false,
-    "agento11y-claude-code@agento11y": true,
     "cc-plugin-diff@builtin": false,
     "cc-plugin-telemetry@builtin": false,
     "cc-plugin-plugin-authoring@builtin": false
@@ -150,12 +149,6 @@
       "source": {
         "source": "github",
         "repo": "hay-kot/scaffold"
-      }
-    },
-    "agento11y": {
-      "source": {
-        "source": "github",
-        "repo": "grafana/agento11y"
       }
     }
   },

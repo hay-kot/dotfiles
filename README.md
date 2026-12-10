@@ -172,12 +172,14 @@ runs against whatever config is checked out.
 
 mise reads Homebrew taps through the GitHub API, so it can't read a private
 tap without an SSO-authorized token. Formulas from those taps stay behind the
-idempotent mmdot-run escape script (`setup/brew-packages.sh`): today that is
-only `agento11y` (both Macs). Every cask, including ones with pkg or script
-installers, is declared in `[bootstrap.packages]`.
+idempotent mmdot-run escape script (`setup/brew-packages.sh`), listed in
+`BREW_ESCAPE_FORMULAS` under `[env]` in `mise.dev.toml`. None are needed today,
+so the variable is unset and the script does nothing. Every cask, including
+ones with pkg or script installers, is declared in `[bootstrap.packages]`.
 
-A fresh Mac needs no manual Homebrew or tap setup -- the escape script installs
-Homebrew when missing, and a fully qualified formula name adds its tap.
+When a formula is listed, a fresh Mac needs no manual Homebrew or tap setup --
+the escape script installs Homebrew when missing, and a fully qualified formula
+name adds its tap.
 
 ## Secrets
 
@@ -194,60 +196,6 @@ Local extensions add managed background shells, Claude-style `/goal`, and a
 structured question UI. See [Pi extensions](docs/pi-extensions.md) for commands,
 limits, and checks. `setup/ai.sh` deploys the extension directory; run `/reload`
 in Pi to load changes.
-
-## Coding agent observability
-
-`claude` and `pi` sessions are recorded by [Grafana Agent observability][o11y]
-(the `agento11y` CLI, formerly `sigil`). Model calls, tokens, cost, tool calls,
-and conversation content land in the personal Grafana Cloud stack.
-
-Capture is done by host plugins — the `agento11y-claude-code` Claude Code plugin
-and the `@grafana/agento11y-pi` extension — registered in `.claude/settings.json`
-and `.pi/agent/settings.json`, both symlinked into this repo so the versions stay
-tracked. Nothing wraps or shadows the agents; `claude` and `pi` are the real
-binaries and are started normally.
-
-`setup/brew-packages.sh` installs the CLI from Grafana's Homebrew tap because
-the tap is private and mise cannot read it. No manual tap setup is
-needed. `setup/agento11y.sh` then renders
-`~/.config/agento11y/config.env` (0600) from the 1Password item named by
-`AGENTO11Y_OP_ITEM` and registers both plugins. It re-runs on every `dotsync`,
-so edit the 1Password item and converge — the file
-is a rendered copy, the same arrangement as the age identity at
-`~/.age/key.txt`.
-
-Do not run `agento11y login`. It writes the same file by hand and the next
-`dotsync` overwrites it.
-
-Missing item, locked vault, or no `op` leaves the file absent: agents run
-normally and the plugin records nothing.
-
-Setup is once per stack, not once per machine. Take the values from Grafana
-Cloud (Agent Observability → the setup-coding-agent page). Read the token into
-a variable first so it never lands in shell history:
-
-```sh
-printf 'token: ' >&2; IFS= read -rs TOKEN; echo >&2
-
-op item create --category "API Credential" --title agento11y --vault Private \
-  "endpoint[text]=https://agento11y-prod-<region>.grafana.net" \
-  "tenant_id[text]=<instance-id>" \
-  "otlp_endpoint[text]=https://otlp-gateway-prod-<region>.grafana.net/otlp" \
-  "credential[concealed]=$TOKEN"
-
-unset TOKEN
-```
-
-The field labels matter — `setup/agento11y.sh` looks them up by name. The token
-needs the `sigil:write`, `metrics:write`, and `traces:write` scopes. Then
-`dotsync`, and check with `agento11y doctor`.
-
-Content capture is `full`, so prompts, responses, and tool I/O leave the
-machine (the SDK redacts known secret formats first). Set
-`AGENTO11Y_CONTENT_CAPTURE_MODE=metadata_only` in `files/<machine>.local.env`
-to send only tokens, cost, timing, and tool names.
-
-[o11y]: https://grafana.com/docs/grafana-cloud/machine-learning/ai-observability/
 
 ## PR screenshots and recordings
 
