@@ -9,8 +9,10 @@ let usage = """
   usage: winctl summon <bundle-id> <x,y,w,h>
          winctl split <left-bundle-id> <right-bundle-id> <ratio,...>
 
-    summon  Open the app and place its window on the main screen. If the app
-            is already in front and in place, hide it instead.
+    summon  Open the app and place its window on the main screen, remembering
+            where the window was. If the app is already in front and in place,
+            put the window back where it was and return focus to the app that
+            had it. With nothing remembered, hide the app instead.
     split   Put two apps side by side on the main screen, the left one taking
             the first ratio of the width. If both are already split at one of
             the ratios, step to the next ratio instead.
@@ -22,6 +24,97 @@ let usage = """
 enum WinctlError: Error {
   case usage(String)
   case failed(String)
+}
+
+// Misplaced windows and slow runs are rare and hard to reproduce, so a run that
+// is slow or notes something odd leaves one line in ~/Library/Logs/winctl.log.
+// WINCTL_TRACE=1 prints the line for every run, to stderr.
+final class Trace: @unchecked Sendable {
+  private let start = Date()
+  private let lock = NSLock()
+  private var entries: [String] = []
+  private var odd = false
+
+  private func milliseconds(_ seconds: TimeInterval) -> Int { Int((seconds * 1000).rounded()) }
+
+  func mark(_ name: String) {
+    lock.lock()
+    entries.append("\(name)=\(milliseconds(Date().timeIntervalSince(start)))ms")
+    lock.unlock()
+  }
+
+  func note(_ text: String) {
+    lock.lock()
+    odd = true
+    entries.append(text)
+    lock.unlock()
+  }
+
+  func finish(_ args: [String]) {
+    let total = Date().timeIntervalSince(start)
+    let verbose = ProcessInfo.processInfo.environment["WINCTL_TRACE"] == "1"
+    guard verbose || odd || total > 0.4 else { return }
+    let stamp = ISO8601DateFormatter().string(from: Date())
+    let line =
+      "\(stamp) \(args.joined(separator: " ")) total=\(milliseconds(total))ms "
+      + entries.joined(separator: " ") + "\n"
+    if verbose { FileHandle.standardError.write(Data(line.utf8)) }
+    guard odd || total > 0.4 else { return }
+    let path = NSHomeDirectory() + "/Library/Logs/winctl.log"
+    if !FileManager.default.fileExists(atPath: path) {
+      FileManager.default.createFile(atPath: path, contents: nil)
+    }
+    if let handle = FileHandle(forWritingAtPath: path) {
+      handle.seekToEndOfFile()
+      handle.write(Data(line.utf8))
+      try? handle.close()
+    }
+  }
+}
+
+let trace = Trace()
+
+// Where summon found a window before it moved it, and which app had focus, so
+// the next press can put both back instead of hiding the app.
+struct Origin: Codable {
+  let x: Double
+  let y: Double
+  let width: Double
+  let height: Double
+  let previous: String?
+
+  init(frame: CGRect, previous: String?) {
+    x = frame.minX
+    y = frame.minY
+    width = frame.width
+    height = frame.height
+    self.previous = previous
+  }
+
+  var frame: CGRect { CGRect(x: x, y: y, width: width, height: height) }
+}
+
+let originsPath = NSHomeDirectory() + "/Library/Application Support/winctl/origins.json"
+
+func loadOrigins() -> [String: Origin] {
+  guard let data = FileManager.default.contents(atPath: originsPath),
+    let origins = try? JSONDecoder().decode([String: Origin].self, from: data)
+  else { return [:] }
+  return origins
+}
+
+func saveOrigins(_ origins: [String: Origin]) {
+  let directory = (originsPath as NSString).deletingLastPathComponent
+  try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+  if let data = try? JSONEncoder().encode(origins) {
+    try? data.write(to: URL(fileURLWithPath: originsPath), options: .atomic)
+  }
+}
+
+func remember(_ bundleID: String, frame: CGRect, previous: String?) {
+  var origins = loadOrigins()
+  origins[bundleID] = Origin(frame: frame, previous: previous ?? origins[bundleID]?.previous)
+  saveOrigins(origins)
 }
 
 func parseFraction(_ text: String) throws -> Double {
@@ -109,12 +202,16 @@ func isStandardWindow(_ window: AXUIElement) -> Bool {
 // The focused window can be a dialog, a floating panel, or picture-in-picture,
 // none of which should fill half the screen. Falls back to it only when the app
 // reports no standard window at all.
+// Each lookup is a call into the other app, so it stops at the first standard
+// window and reads the whole window list only when the focused and main
+// windows are not one.
 func primaryWindow(of app: AXUIElement) -> AXUIElement? {
   let focused = elementAttribute(app, kAXFocusedWindowAttribute)
+  if let focused, isStandardWindow(focused) { return focused }
   let main = elementAttribute(app, kAXMainWindowAttribute)
+  if let main, isStandardWindow(main) { return main }
   let windows = attribute(app, kAXWindowsAttribute) as? [AXUIElement] ?? []
-  let candidates = [focused, main].compactMap { $0 } + windows
-  return candidates.first(where: isStandardWindow) ?? focused ?? main
+  return windows.first(where: isStandardWindow) ?? focused ?? main
 }
 
 func frame(of window: AXUIElement) -> CGRect? {
@@ -131,9 +228,8 @@ func frame(of window: AXUIElement) -> CGRect? {
 
 // Apps round or clamp a requested size by a few points, so an exact match
 // would never count as in place for some of them.
-func roughlyEqual(_ a: CGRect, _ b: CGRect) -> Bool {
-  let tolerance: CGFloat = 8
-  return abs(a.minX - b.minX) <= tolerance && abs(a.minY - b.minY) <= tolerance
+func roughlyEqual(_ a: CGRect, _ b: CGRect, tolerance: CGFloat = 8) -> Bool {
+  abs(a.minX - b.minX) <= tolerance && abs(a.minY - b.minY) <= tolerance
     && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
 }
 
@@ -157,29 +253,11 @@ struct Move {
   let target: CGRect
 }
 
-// macOS has no animated move for another app's window, so a slide is a run of
-// small AX moves, one per refresh of the 120Hz main display.
-let slideDuration: TimeInterval = 0.12
-let slideStepInterval: TimeInterval = 1.0 / 120
-
-func interpolate(_ from: CGRect, _ to: CGRect, _ progress: Double) -> CGRect {
-  func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { (a + (b - a) * progress).rounded() }
-  return CGRect(
-    x: mix(from.minX, to.minX), y: mix(from.minY, to.minY),
-    width: mix(from.width, to.width), height: mix(from.height, to.height))
-}
-
-// Ease-in-out: an ease-out curve covers a quarter of the distance in its first
-// step, which reads as a jump.
-func easeInOut(_ t: Double) -> Double {
-  t < 0.5 ? 4 * t * t * t : 1 - pow(-2 * t + 2, 3) / 2
-}
-
 func setFrames(_ moves: [Move]) {
   // While AXEnhancedUserInterface is on, Zen ignores AX moves but still
   // applies resizes (Chromium and Electron apps misbehave similarly).
-  // Activating an app switches it back on, and the apps being opened activate
-  // mid-slide, so it goes off again before every step.
+  // Activating an app switches it back on, and the apps being opened can
+  // activate while the windows are placed, so it goes off again before each one.
   let enhancedUI = "AXEnhancedUserInterface"
   let apps = moves.map(\.app)
   let enhancedApps = apps.filter { attribute($0, enhancedUI) as? Bool == true }
@@ -196,68 +274,133 @@ func setFrames(_ moves: [Move]) {
     AXUIElementSetAttributeValue(move.window, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
   }
 
+  // Windows that grow go first, then the ones that shrink, so the wallpaper
+  // never shows between two split windows while one waits for the other. Each
+  // group lands at once: apps answer at different speeds, and one after the
+  // other the slow one would lag the fast one.
   let starts = moves.map { frame(of: $0.window) }
-  let slides = zip(moves, starts).compactMap { move, start in
-    start.flatMap { roughlyEqual($0, move.target) ? nil : (move.window, $0, move.target) }
+  let growing = moves.indices.filter {
+    moves[$0].target.width * moves[$0].target.height
+      >= (starts[$0].map { $0.width * $0.height } ?? 0)
   }
-  let begin = Date()
-  while !slides.isEmpty {
-    // Sleep to the next tick, skipping any that a slow app made us miss.
-    let elapsed = Date().timeIntervalSince(begin)
-    let nextTick = (floor(elapsed / slideStepInterval) + 1) * slideStepInterval
-    Thread.sleep(until: begin.addingTimeInterval(nextTick))
-    let progress = Date().timeIntervalSince(begin) / slideDuration
-    if progress >= 1 { break }
+  let shrinking = moves.indices.filter { !growing.contains($0) }
+  let deadline = Date().addingTimeInterval(landingBudget)
+  for group in [growing, shrinking] where !group.isEmpty {
     disableEnhancedUI()
-    var stalled = false
-    for (window, start, target) in slides {
-      let step = interpolate(start, target, easeInOut(progress))
-      stalled = setPosition(window, step.origin) == .cannotComplete || stalled
-      stalled = setSize(window, step.size) == .cannotComplete || stalled
+    DispatchQueue.concurrentPerform(iterations: group.count) { index in
+      let move = moves[group[index]]
+      land(move.window, at: move.target, from: starts[group[index]], until: deadline)
     }
-    // An app that stops answering would cost a full timeout on every step.
-    if stalled { break }
   }
-
-  disableEnhancedUI()
-  for move in moves { land(move.window, at: move.target) }
 }
 
-// Size goes on both sides of the move: a resize that would run past the screen
-// edge from where the window is now, including on another screen, gets
-// clamped to fit.
-func land(_ window: AXUIElement, at target: CGRect) {
-  setSize(window, target.size)
-  setPosition(window, target.origin)
-  setSize(window, target.size)
+// Every call into an app that has stopped answering waits out the Accessibility
+// timeout, and the run holds the lock the whole time. After this long, landing
+// gives up and logs.
+let landingBudget: TimeInterval = 1.5
+
+// The frame is read back right after each pass, because apps sometimes apply a
+// request late or round it. The 5ms wait comes only when the read-back is off,
+// so a window that landed first time costs no sleep and no second read. Writes
+// that would change nothing are skipped: each one costs the app a repaint.
+// Three passes, then it gives up and logs. An app that stops answering ends it
+// at once, and so does the deadline.
+//
+// The order inside a pass decides what shows between two writes, and it must
+// never be the desktop. A window moving right goes first: with its old size it
+// hangs past the screen edge, which shows nothing, while resizing first would
+// leave a strip of desktop along the right edge. Otherwise the size goes first.
+// A resize that would run past the screen edge from where the window is now,
+// including on another screen, gets clamped to fit, so after the move the size
+// is written again at once, not on the next pass: the next pass starts after a
+// read and a sleep, which is long enough to see.
+func land(_ window: AXUIElement, at target: CGRect, from start: CGRect?, until deadline: Date) {
+  var current = start
+  for pass in 0..<3 {
+    guard let before = current else { return }
+    if roughlyEqual(before, target, tolerance: 1) { return }
+    if Date() >= deadline {
+      trace.note("landing ran out of time")
+      return
+    }
+    let resizes =
+      abs(before.width - target.width) > 0.5 || abs(before.height - target.height) > 0.5
+    let moves = abs(before.minX - target.minX) > 0.5 || abs(before.minY - target.minY) > 0.5
+    var unresponsive = false
+    func put(_ write: () -> AXError) {
+      if !unresponsive && write() == .cannotComplete { unresponsive = true }
+    }
+    if moves && target.minX > before.minX {
+      put { setPosition(window, target.origin) }
+      if resizes { put { setSize(window, target.size) } }
+    } else {
+      if resizes { put { setSize(window, target.size) } }
+      if moves {
+        put { setPosition(window, target.origin) }
+        if resizes { put { setSize(window, target.size) } }
+      }
+    }
+    if unresponsive {
+      trace.note("app stopped answering")
+      return
+    }
+    current = frame(of: window)
+    if let after = current, roughlyEqual(after, target, tolerance: 1) { return }
+    if pass < 2 {
+      Thread.sleep(forTimeInterval: 0.005)
+      current = frame(of: window)
+    }
+  }
+  if let final = current, !roughlyEqual(final, target) {
+    trace.note("missed target \(target) got \(final)")
+  }
 }
 
 // MARK: - Apps
 
-// `open -b` instead of NSRunningApplication.activate: since macOS 14 a
-// background process cannot reliably take focus for another app, and `open`
-// also launches the app or reopens its window when none is showing. Each one
-// takes about 60ms, so they run alongside the slide instead of before it.
-struct Opening {
+// NSWorkspace.openApplication instead of NSRunningApplication.activate: since
+// macOS 14 a background process cannot reliably take focus for another app,
+// and opening also launches the app or reopens its window when none is
+// showing. It runs on a background queue while the window is waited for
+// instead of before it.
+final class Opening {
   let bundleIDs: [String]
-  let process = Process()
+  private let done = DispatchSemaphore(value: 0)
+  private var failed = false
 
   // Opens the apps in order, so the last one ends up focused.
   init(_ bundleIDs: [String]) throws {
-    for id in bundleIDs where NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) == nil
-    {
-      throw WinctlError.failed("cannot open \(id): not installed")
+    var urls: [URL] = []
+    for id in bundleIDs {
+      guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else {
+        throw WinctlError.failed("cannot open \(id): not installed")
+      }
+      urls.append(url)
     }
     self.bundleIDs = bundleIDs
-    process.executableURL = URL(fileURLWithPath: "/bin/sh")
-    process.arguments =
-      ["-c", "for id; do /usr/bin/open -b \"$id\" || exit 1; done", "sh"] + bundleIDs
-    try process.run()
+    DispatchQueue.global(qos: .userInteractive).async { [self] in
+      for url in urls {
+        let step = DispatchSemaphore(value: 0)
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        var ok = true
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
+          ok = error == nil
+          step.signal()
+        }
+        step.wait()
+        if !ok {
+          failed = true
+          break
+        }
+      }
+      done.signal()
+    }
   }
 
   func finish() throws {
-    process.waitUntilExit()
-    guard process.terminationStatus == 0 else {
+    done.wait()
+    if failed {
       throw WinctlError.failed("cannot open \(bundleIDs.joined(separator: ", "))")
     }
   }
@@ -271,7 +414,7 @@ func waitForWindow(of bundleID: String, timeout: TimeInterval) -> (AXUIElement, 
       let app = AXUIElementCreateApplication(running.processIdentifier)
       if let window = primaryWindow(of: app) { return (app, window) }
     }
-    Thread.sleep(forTimeInterval: 0.05)
+    Thread.sleep(forTimeInterval: 0.015)
   } while Date() < deadline
   return nil
 }
@@ -282,16 +425,70 @@ func waitForWindow(of bundleID: String, timeout: TimeInterval) -> (AXUIElement, 
 // the lock that long for each call, and every later press queues behind it.
 let accessibilityTimeout: Float = 1
 
+// The second press puts the window back where the first one found it and gives
+// focus back to the app that had it. With nothing remembered, or nowhere on a
+// screen to go back to, it hides the app instead.
+func putBack(
+  _ bundleID: String, app: AXUIElement, window: AXUIElement, front: NSRunningApplication,
+  target: CGRect
+) {
+  var origins = loadOrigins()
+  let remembered = origins.removeValue(forKey: bundleID)
+  if remembered != nil { saveOrigins(origins) }
+  guard let origin = remembered,
+    NSScreen.screens.contains(where: {
+      usableArea(of: $0).contains(CGPoint(x: origin.frame.midX, y: origin.frame.midY))
+    }),
+    !roughlyEqual(origin.frame, target)
+  else {
+    front.hide()
+    return
+  }
+  setFrames([Move(app: app, window: window, target: origin.frame)])
+  trace.mark("restored")
+  if let previous = origin.previous, previous != bundleID,
+    !NSRunningApplication.runningApplications(withBundleIdentifier: previous).isEmpty,
+    let opening = try? Opening([previous])
+  {
+    try? opening.finish()
+  }
+}
+
 func summon(_ bundleID: String, at unit: UnitRect) throws {
   let target = unit.frame(in: usableArea(of: NSScreen.screens[0]))
-  if let front = NSWorkspace.shared.frontmostApplication, front.bundleIdentifier == bundleID {
+  let front = NSWorkspace.shared.frontmostApplication
+  if let front, front.bundleIdentifier == bundleID {
     let app = AXUIElementCreateApplication(front.processIdentifier)
     if let window = primaryWindow(of: app) {
-      if let current = frame(of: window), roughlyEqual(current, target) {
-        front.hide()
+      let current = frame(of: window)
+      if let current, roughlyEqual(current, target) {
+        putBack(bundleID, app: app, window: window, front: front, target: target)
       } else {
+        if let current { remember(bundleID, frame: current, previous: nil) }
         setFrames([Move(app: app, window: window, target: target)])
       }
+      return
+    }
+  }
+  let previous = front?.bundleIdentifier
+  func place(_ app: AXUIElement, _ window: AXUIElement) {
+    trace.mark("window")
+    if let current = frame(of: window), !roughlyEqual(current, target) {
+      remember(bundleID, frame: current, previous: previous)
+    }
+    setFrames([Move(app: app, window: window, target: target)])
+    trace.mark("placed")
+  }
+
+  // A window that is already there is placed while its app is still in the
+  // background and raised afterwards. opening raises it, so opening first
+  // would show the window at its old spot, in front, before it moves.
+  if let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first {
+    let app = AXUIElementCreateApplication(running.processIdentifier)
+    if let window = primaryWindow(of: app) {
+      place(app, window)
+      try Opening([bundleID]).finish()
+      trace.mark("opened")
       return
     }
   }
@@ -299,8 +496,9 @@ func summon(_ bundleID: String, at unit: UnitRect) throws {
   guard let (app, window) = waitForWindow(of: bundleID, timeout: 5) else {
     throw WinctlError.failed("\(bundleID) has no window to place")
   }
-  setFrames([Move(app: app, window: window, target: target)])
+  place(app, window)
   try opening.finish()
+  trace.mark("opened")
 }
 
 func split(_ leftID: String, _ rightID: String, ratios: [Double]) throws {
@@ -321,6 +519,7 @@ func split(_ leftID: String, _ rightID: String, ratios: [Double]) throws {
   guard let (rightApp, rightWindow) = waitForWindow(of: rightID, timeout: 5) else {
     throw WinctlError.failed("\(rightID) has no window to place")
   }
+  trace.mark("windows")
 
   // The current ratio is read back from the windows, so nothing is stored
   // between runs. A press only steps to the next ratio when both windows are
@@ -337,14 +536,24 @@ func split(_ leftID: String, _ rightID: String, ratios: [Double]) throws {
     Move(app: leftApp, window: leftWindow, target: leftFrame(ratio)),
     Move(app: rightApp, window: rightWindow, target: rightFrame(ratio)),
   ])
+  trace.mark("placed")
   try opening.finish()
+  trace.mark("opened")
 }
 
-// Overlapping presses would slide the same window toward two targets and leave
+// Overlapping presses would place the same window at two targets and leave
 // it stuck between them, so runs take turns. The lock is released on exit.
-func waitForTurn() {
+// A press that waits more than 300ms is dropped: queued behind a slow run, it
+// would replay later as a toggle and undo the press before it.
+func waitForTurn() -> Bool {
   let lock = open(NSTemporaryDirectory() + "winctl.lock", O_CREAT | O_RDWR, 0o600)
-  if lock >= 0 { flock(lock, LOCK_EX) }
+  guard lock >= 0 else { return true }
+  let deadline = Date().addingTimeInterval(0.3)
+  while flock(lock, LOCK_EX | LOCK_NB) != 0 {
+    if Date() >= deadline { return false }
+    Thread.sleep(forTimeInterval: 0.01)
+  }
+  return true
 }
 
 func run(_ args: [String]) throws {
@@ -355,7 +564,11 @@ func run(_ args: [String]) throws {
     )
   }
   AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), accessibilityTimeout)
-  waitForTurn()
+  guard waitForTurn() else {
+    trace.note("dropped: another run held the lock for 300ms")
+    return
+  }
+  trace.mark("lock")
   switch (command, args.count) {
   case ("summon", 3): try summon(args[1], at: UnitRect(parsing: args[2]))
   case ("split", 4): try split(args[1], args[2], ratios: parseRatios(args[3]))
@@ -363,15 +576,21 @@ func run(_ args: [String]) throws {
   }
 }
 
+let arguments = Array(CommandLine.arguments.dropFirst())
+var status: Int32 = 0
 do {
-  try run(Array(CommandLine.arguments.dropFirst()))
+  try run(arguments)
 } catch WinctlError.usage(let message) {
   FileHandle.standardError.write(Data((message + "\n").utf8))
-  exit(2)
+  status = 2
 } catch WinctlError.failed(let message) {
   FileHandle.standardError.write(Data(("winctl: " + message + "\n").utf8))
-  exit(1)
+  trace.note("failed: \(message)")
+  status = 1
 } catch {
   FileHandle.standardError.write(Data("winctl: \(error)\n".utf8))
-  exit(1)
+  trace.note("failed: \(error)")
+  status = 1
 }
+trace.finish(arguments)
+exit(status)
