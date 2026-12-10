@@ -25,6 +25,7 @@ const RESERVED_LABELS = new Set([
   CHAT_LABEL,
   "Next question",
 ]);
+const KTRL_OPTION_SEPARATOR = "::";
 const DECLINE_MESSAGE = "User declined to answer questions";
 const CHAT_MESSAGE =
   "User wants to chat about this. Continue the conversation to help them decide.";
@@ -56,6 +57,12 @@ interface QuestionnaireResult {
   answers: QuestionAnswer[];
   cancelled: boolean;
   error?: string;
+}
+interface KtrlAsk {
+  id: string;
+  status: "pending" | "answered" | "cancelled";
+  answer?: string[];
+  note?: string;
 }
 
 const QuestionParamsSchema = Type.Object({
@@ -131,6 +138,8 @@ function validate(params: QuestionParams): string | undefined {
         return "Option labels must be unique within a question";
       if (option.label.length > MAX_LABEL_LENGTH)
         return "Option labels must contain at most 60 characters";
+      if (option.label.includes(KTRL_OPTION_SEPARATOR))
+        return `Option labels must not contain "${KTRL_OPTION_SEPARATOR}"`;
       labels.add(option.label);
     }
   }
@@ -160,6 +169,103 @@ function buildResponse(details: QuestionnaireResult) {
     `User has answered your questions: ${segments.join(" ")} You can now continue with the user's answers in mind.`,
     details,
   );
+}
+
+async function runKtrl(
+  pi: ExtensionAPI,
+  args: string[],
+  signal?: AbortSignal,
+): Promise<KtrlAsk> {
+  const res = await pi.exec("ktrl", args, { signal });
+  if (res.code !== 0)
+    throw new Error(res.stderr.trim() || `ktrl exited with code ${res.code}`);
+  return JSON.parse(res.stdout) as KtrlAsk;
+}
+
+function ktrlCreateArgs(question: QuestionData): string[] {
+  const args = [
+    "ask",
+    "create",
+    question.question,
+    "--header",
+    question.header,
+  ];
+  for (const option of question.options)
+    args.push(
+      "--option",
+      `${option.label}${KTRL_OPTION_SEPARATOR}${option.description}`,
+    );
+  if (question.multiSelect) args.push("--multi");
+  args.push("--wait", "0");
+  return args;
+}
+
+// ktrl reports picked labels and typed text in one list, so anything that is
+// not an option label is text the person typed.
+function ktrlAnswer(
+  index: number,
+  question: QuestionData,
+  ask: KtrlAsk,
+): QuestionAnswer {
+  const base = { questionIndex: index, question: question.question };
+  if (ask.status !== "answered")
+    return { ...base, kind: "chat", answer: CHAT_LABEL };
+  const values = ask.answer ?? [];
+  const picked = question.options.filter((o) => values.includes(o.label));
+  const typed = values
+    .filter((v) => !question.options.some((o) => o.label === v))
+    .join("\n")
+    .trim();
+  if (question.multiSelect)
+    return {
+      ...base,
+      kind: "multi",
+      answer: null,
+      selected: values,
+      preview:
+        picked
+          .map((o) => o.preview)
+          .filter(Boolean)
+          .join("\n") || undefined,
+    };
+  const option = picked[0];
+  if (option)
+    return {
+      ...base,
+      kind: "option",
+      answer: option.label,
+      preview: option.preview,
+      notes: typed || undefined,
+    };
+  return { ...base, kind: "custom", answer: typed };
+}
+
+// All questions are posted before waiting so the person sees the whole set at
+// once, as in the TUI dialog. Asks still pending when this returns (abort or
+// error) are cancelled so they don't linger in ktrlr.
+async function askViaKtrl(
+  pi: ExtensionAPI,
+  questions: QuestionData[],
+  signal?: AbortSignal,
+): Promise<QuestionnaireResult> {
+  const ids: string[] = [];
+  const settled = new Set<string>();
+  try {
+    for (const question of questions)
+      ids.push((await runKtrl(pi, ktrlCreateArgs(question), signal)).id);
+    const answers: QuestionAnswer[] = [];
+    for (const [index, question] of questions.entries()) {
+      const id = ids[index]!;
+      const ask = await runKtrl(pi, ["ask", "wait", id], signal);
+      settled.add(id);
+      answers.push(ktrlAnswer(index, question, ask));
+    }
+    return { answers, cancelled: false };
+  } finally {
+    for (const id of ids)
+      if (!settled.has(id))
+        await pi.exec("ktrl", ["ask", "cancel", id]).catch(() => undefined);
+  }
 }
 
 async function questionnaire(
@@ -529,18 +635,34 @@ Do not author "Other", "Type something.", "Chat about this", or "Next question" 
     ],
     parameters: QuestionParamsSchema,
     async execute(_toolCallId, params, signal, _onUpdate, ctx) {
-      if (ctx.mode !== "tui")
-        return result("Error: Terminal UI not available", {
-          answers: [],
-          cancelled: true,
-          error: "no_ui",
-        });
       const error = validate(params);
       if (error)
         return result(`Error: ${error}`, {
           answers: [],
           cancelled: true,
           error: "invalid_questions",
+        });
+      // Outside a ktrlr session an ask only reaches the notification bell, with
+      // no card or terminal strip, so ktrl is used only when ktrlr started pi.
+      if (process.env.KTRLR_SESSION) {
+        try {
+          return buildResponse(await askViaKtrl(pi, params.questions, signal));
+        } catch (err) {
+          if (signal?.aborted)
+            return result(DECLINE_MESSAGE, { answers: [], cancelled: true });
+          if (ctx.mode !== "tui")
+            return result(`Error: ktrl ask failed: ${String(err)}`, {
+              answers: [],
+              cancelled: true,
+              error: "ktrl_failed",
+            });
+        }
+      }
+      if (ctx.mode !== "tui")
+        return result("Error: Terminal UI not available", {
+          answers: [],
+          cancelled: true,
+          error: "no_ui",
         });
       return buildResponse(await questionnaire(ctx, params.questions, signal));
     },

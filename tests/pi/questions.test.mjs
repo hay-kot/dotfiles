@@ -227,3 +227,163 @@ test("RPC and print modes return an explicit unsupported-UI result", async () =>
     assert.equal(response.details.error, "no_ui");
   }
 });
+
+async function inKtrlr(run) {
+  const previous = process.env.KTRLR_SESSION;
+  process.env.KTRLR_SESSION = "local/s-test";
+  try {
+    return await run();
+  } finally {
+    if (previous === undefined) delete process.env.KTRLR_SESSION;
+    else process.env.KTRLR_SESSION = previous;
+  }
+}
+
+function fakeKtrl(h, replies) {
+  const calls = [];
+  h.api.exec = async (command, args, options) => {
+    calls.push({ command, args });
+    const reply = replies(args, options);
+    if (reply instanceof Error)
+      return { stdout: "", stderr: reply.message, code: 1 };
+    return { stdout: JSON.stringify(reply ?? {}), stderr: "", code: 0 };
+  };
+  return calls;
+}
+
+test("in a ktrlr session questions go through ktrl ask and map back to answers", async () => {
+  await inKtrlr(async () => {
+    const h = await harness(".pi/agent/extensions/ask-user-question.ts");
+    h.ctx.ui.custom = () => assert.fail("the TUI dialog must not open");
+    const first = question();
+    const multi = question("Style", true);
+    const skipped = question("Docs");
+    const answers = {
+      "ask-1": { status: "answered", answer: ["Second option", "plus a note"] },
+      "ask-2": {
+        status: "answered",
+        answer: [first.options[0].label, "typed extra"],
+      },
+      "ask-3": { status: "cancelled", note: "skipped" },
+    };
+    let created = 0;
+    const calls = fakeKtrl(h, (args) => {
+      if (args[1] === "create")
+        return { id: `ask-${++created}`, status: "pending" };
+      if (args[1] === "wait") return { id: args[2], ...answers[args[2]] };
+    });
+    const response = await h.tools
+      .get("ask_user_question")
+      .execute(
+        "q",
+        { questions: [first, multi, skipped] },
+        undefined,
+        undefined,
+        h.ctx,
+      );
+
+    assert.deepEqual(
+      calls.map((c) => c.args.slice(0, 2).join(" ")),
+      [
+        "ask create",
+        "ask create",
+        "ask create",
+        "ask wait",
+        "ask wait",
+        "ask wait",
+      ],
+    );
+    const create = calls[1].args;
+    assert.equal(create[2], multi.question);
+    assert.ok(create.includes("--multi"));
+    assert.ok(create.includes(`Second option::Another choice.`));
+    assert.deepEqual(create.slice(-2), ["--wait", "0"]);
+
+    const [single, many, chat] = response.details.answers;
+    assert.equal(single.kind, "option");
+    assert.equal(single.answer, "Second option");
+    assert.equal(single.notes, "plus a note");
+    assert.equal(many.kind, "multi");
+    assert.deepEqual(many.selected, [first.options[0].label, "typed extra"]);
+    assert.equal(many.preview, "First option preview");
+    assert.equal(chat.kind, "chat");
+    assert.match(response.content[0].text, /User has answered your questions/);
+  });
+});
+
+test("a failing ktrl falls back to the terminal dialog", async () => {
+  await inKtrlr(async () => {
+    const h = await harness(".pi/agent/extensions/ask-user-question.ts");
+    fakeKtrl(h, () => new Error("daemon not running"));
+    let opened = false;
+    h.ctx.ui.custom = () => {
+      opened = true;
+      return Promise.resolve({ answers: [], cancelled: true });
+    };
+    const response = await h.tools
+      .get("ask_user_question")
+      .execute("q", { questions: [question()] }, undefined, undefined, h.ctx);
+    assert.ok(opened);
+    assert.equal(response.content[0].text, "User declined to answer questions");
+  });
+});
+
+test("a failing ktrl outside the TUI reports ktrl_failed", async () => {
+  await inKtrlr(async () => {
+    const h = await harness(".pi/agent/extensions/ask-user-question.ts");
+    h.ctx.mode = "rpc";
+    fakeKtrl(h, () => new Error("daemon not running"));
+    const response = await h.tools
+      .get("ask_user_question")
+      .execute("q", { questions: [question()] }, undefined, undefined, h.ctx);
+    assert.equal(response.details.error, "ktrl_failed");
+    assert.match(response.content[0].text, /daemon not running/);
+  });
+});
+
+test("an abort cancels the asks still pending in ktrlr", async () => {
+  await inKtrlr(async () => {
+    const h = await harness(".pi/agent/extensions/ask-user-question.ts");
+    const controller = new AbortController();
+    let created = 0;
+    const calls = fakeKtrl(h, (args) => {
+      if (args[1] === "create")
+        return { id: `ask-${++created}`, status: "pending" };
+      if (args[1] === "wait") {
+        controller.abort();
+        return new Error("killed");
+      }
+      return {};
+    });
+    const response = await h.tools
+      .get("ask_user_question")
+      .execute(
+        "q",
+        { questions: [question(), question("Style")] },
+        controller.signal,
+        undefined,
+        h.ctx,
+      );
+    assert.equal(response.details.cancelled, true);
+    assert.deepEqual(
+      calls.filter((c) => c.args[1] === "cancel").map((c) => c.args[2]),
+      ["ask-1", "ask-2"],
+    );
+  });
+});
+
+test("without a ktrlr session ktrl is never called", async () => {
+  const previous = process.env.KTRLR_SESSION;
+  delete process.env.KTRLR_SESSION;
+  try {
+    const h = await harness(".pi/agent/extensions/ask-user-question.ts");
+    h.api.exec = () => assert.fail("ktrl must not run outside ktrlr");
+    h.ctx.ui.custom = () => Promise.resolve({ answers: [], cancelled: true });
+    const response = await h.tools
+      .get("ask_user_question")
+      .execute("q", { questions: [question()] }, undefined, undefined, h.ctx);
+    assert.equal(response.details.cancelled, true);
+  } finally {
+    if (previous !== undefined) process.env.KTRLR_SESSION = previous;
+  }
+});
