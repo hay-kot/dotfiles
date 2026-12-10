@@ -1,5 +1,5 @@
 import { stripVTControlCharacters } from "node:util";
-import { keyHint, type MessageRenderer } from "@earendil-works/pi-coding-agent";
+import { type MessageRenderer } from "@earendil-works/pi-coding-agent";
 import {
   mixColors,
   MouseRegion,
@@ -7,9 +7,38 @@ import {
   truncateToWidth,
 } from "@earendil-works/pi-tui";
 
-interface CompletionDetails {
+export interface CompletedJob {
+  id?: string;
   status?: string;
+  path?: string;
   summary?: string;
+}
+
+// Messages persisted before batching carry a single job's status and summary
+// at the top level, so resumed sessions still need that shape.
+export interface CompletionDetails extends CompletedJob {
+  jobs?: CompletedJob[];
+}
+
+const FAILED = new Set(["failed", "timed_out"]);
+
+function oneLine(text: string) {
+  return stripVTControlCharacters(text).replace(/[\s\x00-\x1f\x7f]+/g, " ");
+}
+
+function statusColor(status?: string) {
+  if (status && FAILED.has(status)) return "error" as const;
+  if (status === "killed") return "warning" as const;
+  return "success" as const;
+}
+
+function tally(jobs: CompletedJob[]) {
+  const counts = new Map<string, number>();
+  for (const job of jobs) {
+    const status = job.status ?? "completed";
+    counts.set(status, (counts.get(status) ?? 0) + 1);
+  }
+  return [...counts].map(([status, count]) => `${count} ${status}`).join(", ");
 }
 
 export function createCompletionRenderer(): MessageRenderer<CompletionDetails> {
@@ -36,27 +65,50 @@ export function createCompletionRenderer(): MessageRenderer<CompletionDetails> {
       .replace(/\r\n?/g, "\n")
       .replace(/\t/g, "  ")
       .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
-    const summary = stripVTControlCharacters(
-      message.details?.summary ??
-        content.split("\n")[1] ??
-        "Background shell finished",
-    ).replace(/[\s\x00-\x1f\x7f]+/g, " ");
-    const status = message.details?.status;
-    const color =
-      status === "failed" || status === "timed_out"
-        ? "error"
-        : status === "killed"
-          ? "warning"
-          : "success";
+    const details = message.details;
+    const jobs: CompletedJob[] = details?.jobs?.length
+      ? details.jobs
+      : [
+          {
+            status: details?.status,
+            summary:
+              details?.summary ??
+              content.split("\n")[1] ??
+              "Background shell finished",
+          },
+        ];
+    const worst = jobs.some((job) => job.status && FAILED.has(job.status))
+      ? "failed"
+      : jobs.some((job) => job.status === "killed")
+        ? "killed"
+        : "completed";
     const background =
-      status === "failed" || status === "timed_out" || status === "killed"
-        ? mixColors(
+      worst === "completed"
+        ? "toolSuccessBg"
+        : mixColors(
             theme.colors.toolPendingBg,
             theme.colors.toolErrorBg,
             0.4,
             "srgb",
-          )
-        : "toolSuccessBg";
+          );
+
+    function summaryLines() {
+      const marker = theme.fg(
+        statusColor(worst),
+        expansion.expanded ? "v" : ">",
+      );
+      if (jobs.length === 1)
+        return [
+          `${marker} ${theme.fg("toolTitle", theme.bold(oneLine(jobs[0]!.summary ?? "")))}`,
+        ];
+      return [
+        `${marker} ${theme.fg("toolTitle", theme.bold(`${jobs.length} background shells finished`))} ${theme.fg("dim", tally(jobs))}`,
+        ...jobs.map(
+          (job) =>
+            `  ${theme.fg(statusColor(job.status), "*")} ${theme.fg("toolTitle", oneLine(job.summary ?? job.id ?? ""))}`,
+        ),
+      ];
+    }
 
     return new MouseRegion(
       {
@@ -66,23 +118,12 @@ export function createCompletionRenderer(): MessageRenderer<CompletionDetails> {
             Math.max(0, Math.floor((width - 1) / 2)),
           );
           const contentWidth = Math.max(1, width - padding * 2);
-          const action = expansion.expanded ? "collapse" : "expand";
-          const lines = [
-            truncateToWidth(
-              `${theme.fg(color, expansion.expanded ? "v" : ">")} ${theme.fg("toolTitle", theme.bold(summary))}`,
-              contentWidth,
-            ),
-            truncateToWidth(
-              theme.fg(
-                "dim",
-                `Click to ${action} | ${keyHint("app.tools.expand", action)}`,
-              ),
-              contentWidth,
-            ),
-          ];
+          const lines = summaryLines().map((line) =>
+            truncateToWidth(line, contentWidth),
+          );
           if (expansion.expanded)
             lines.push("", theme.fg("toolOutput", content));
-          return new Text(lines.join("\n"), padding, 1, (line) =>
+          return new Text(lines.join("\n"), padding, 0, (line) =>
             theme.style(line, { bg: background }),
           )
             .render(width)
@@ -94,8 +135,8 @@ export function createCompletionRenderer(): MessageRenderer<CompletionDetails> {
         if (
           event.type !== "click" ||
           event.button !== "left" ||
-          event.y < 1 ||
-          event.y > 2
+          event.y < 0 ||
+          event.y >= summaryLines().length
         )
           return undefined;
         expansion.expanded = !expansion.expanded;

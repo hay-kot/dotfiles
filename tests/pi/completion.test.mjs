@@ -51,7 +51,7 @@ const mouse = (overrides = {}) => ({
   type: "click",
   button: "left",
   x: 0,
-  y: 1,
+  y: 0,
   screenX: 0,
   screenY: 0,
   width: 80,
@@ -62,18 +62,18 @@ const mouse = (overrides = {}) => ({
   ...overrides,
 });
 
-test("completion output collapses to two padded rows, even with a huge command", () => {
+test("completion output collapses to one row, even with a huge command", () => {
   const render = createCompletionRenderer();
   const entry = message();
   entry.details.summary += " 測試 argument".repeat(1000);
   const component = render(entry, options, plainTheme);
   for (const width of [1, 5, 20, 80, 160]) {
     const lines = component.render(width);
-    assert.equal(lines.length, 4);
+    assert.equal(lines.length, 1);
     for (const line of lines) assert.ok(tui.visibleWidth(line) <= width);
   }
   assert.match(plain(component), /shell-275 completed 783s \(exit 0\)/);
-  assert.match(plain(component), /Click to expand.*ctrl\+o/);
+  assert.doesNotMatch(plain(component), /Click to expand/);
   assert.doesNotMatch(plain(component), /output-line|Log:|Treat its output/);
   assert.match(entry.content, /output-line/);
 });
@@ -106,16 +106,13 @@ test("completion blocks use native tool colors, title styles and output padding"
                 "srgb",
               )
             : background;
-        const nativeBlock = new tui.Text("native", outputPad, 1, (line) =>
-          theme.style(line, { bg: blockBackground }),
-        ).render(80);
-        assert.equal(lines[0], nativeBlock[0]);
-        assert.equal(lines.at(-1), nativeBlock.at(-1));
+        const prefix = theme.style("X", { bg: blockBackground }).split("X")[0];
+        for (const line of lines) assert.ok(line.startsWith(prefix));
         assert.ok(
-          lines[1].includes(theme.fg("toolTitle", theme.bold(summary))),
+          lines[0].includes(theme.fg("toolTitle", theme.bold(summary))),
         );
         assert.ok(
-          stripVTControlCharacters(lines[1]).startsWith(
+          stripVTControlCharacters(lines[0]).startsWith(
             " ".repeat(outputPad) + (expanded ? "v" : ">"),
           ),
         );
@@ -143,8 +140,9 @@ test("error backgrounds use a softer red tint in light and dark themes", () => {
         tui.colorToOklch(theme.colors.toolErrorBg).c,
     );
     const line = component.render(80)[0];
-    assert.equal(line, theme.style(" ".repeat(80), { bg: background }));
-    assert.notEqual(line, theme.bg("toolErrorBg", " ".repeat(80)));
+    const prefix = (bg) => theme.style("X", { bg }).split("X")[0];
+    assert.ok(line.startsWith(prefix(background)));
+    assert.ok(!line.startsWith(theme.bg("toolErrorBg", "X").split("X")[0]));
   }
 });
 
@@ -171,8 +169,8 @@ test("header clicks expand and collapse without intercepting output selection or
     { type: "press" },
     { type: "drag" },
     { button: "right" },
-    { y: 0 },
-    { y: 3 },
+    { y: -1 },
+    { y: 1 },
     { y: 4 },
   ])
     assert.equal(component.handleMouse(mouse(event)), undefined);
@@ -182,9 +180,9 @@ test("header clicks expand and collapse without intercepting output selection or
   });
   assert.match(plain(component), /output-line/);
   assert.match(plain(component), /Log: \/tmp\/shell-275.log/);
-  assert.match(plain(component), /Click to collapse/);
-  assert.equal(component.handleMouse(mouse({ y: 4 })), undefined);
-  component.handleMouse(mouse({ y: 2 }));
+  assert.match(stripVTControlCharacters(component.render(80)[0]), /^ v /);
+  assert.equal(component.handleMouse(mouse({ y: 2 })), undefined);
+  component.handleMouse(mouse());
   assert.doesNotMatch(plain(component), /output-line/);
 });
 
@@ -194,11 +192,11 @@ test("click state survives Pi message invalidation and stays separate for each m
   const first = new CustomMessageComponent(entry, render);
   const second = new CustomMessageComponent(message(), render);
   first.render(80);
-  assert.ok(first.handleMouse(mouse({ y: 2, height: 5 }))?.handled);
+  assert.ok(first.handleMouse(mouse({ y: 1, height: 2 }))?.handled);
   first.invalidate();
   assert.match(plain(first), /output-line/);
   assert.doesNotMatch(plain(second), /output-line/);
-  assert.ok(first.handleMouse(mouse({ y: 2, height: 1008 }))?.handled);
+  assert.ok(first.handleMouse(mouse({ y: 1, height: 1008 }))?.handled);
   first.invalidate();
   assert.doesNotMatch(plain(first), /output-line/);
 });
@@ -278,11 +276,106 @@ test("the shell extension registers its completion renderer without changing del
   assert.equal(h.messages.length, 1);
   const entry = h.messages[0];
   assert.match(entry.content, /completion-output/);
-  assert.match(entry.details.summary, /shell-1 completed/);
+  assert.equal(entry.details.jobs.length, 1);
+  assert.match(entry.details.jobs[0].summary, /shell-1 completed/);
   assert.deepEqual(entry.options, { triggerTurn: true, deliverAs: "followUp" });
   const component = renderer(entry, options, plainTheme);
-  assert.equal(component.render(80).length, 4);
+  assert.equal(component.render(80).length, 1);
   assert.doesNotMatch(plain(component), /Treat its output/);
   component.handleMouse(mouse());
   assert.match(plain(component), /completion-output/);
+});
+
+test("batched completions render a header and one row per job", () => {
+  const entry = message();
+  entry.details = {
+    jobs: [
+      {
+        id: "shell-1",
+        status: "completed",
+        summary: "shell-1 completed 1s (exit 0): a",
+      },
+      {
+        id: "shell-2",
+        status: "failed",
+        summary: "shell-2 failed 2s (exit 1): b",
+      },
+      {
+        id: "shell-3",
+        status: "completed",
+        summary: "shell-3 completed 3s (exit 0): c",
+      },
+    ],
+  };
+  const { theme } = themeModule;
+  const component = createCompletionRenderer()(entry, options, theme);
+  const lines = component.render(80);
+  assert.equal(lines.length, 4);
+  const text = plain(component);
+  assert.match(text, /3 background shells finished 2 completed, 1 failed/);
+  assert.match(text, /shell-2 failed 2s \(exit 1\): b/);
+  const failedBg = tui.mixColors(
+    theme.colors.toolPendingBg,
+    theme.colors.toolErrorBg,
+    0.4,
+    "srgb",
+  );
+  assert.ok(
+    lines[0].startsWith(theme.style("X", { bg: failedBg }).split("X")[0]),
+  );
+  for (const y of [0, 3])
+    assert.ok(component.handleMouse(mouse({ y }))?.handled);
+  assert.equal(component.handleMouse(mouse({ y: 4 })), undefined);
+});
+
+async function finishJobs(h, count) {
+  const bash = h.tools.get("bash");
+  for (let i = 0; i < count; i++)
+    await bash.execute(
+      `batch-${i}`,
+      { command: `printf out-${i}`, background: true },
+      undefined,
+      undefined,
+      h.ctx,
+    );
+  await new Promise((resolve) => setTimeout(resolve, 300));
+}
+
+test("completions during a run merge into one entry at agent_before_settle", async (t) => {
+  const h = await harness(".pi/agent/extensions/background-shell/index.ts");
+  t.after(() => h.emit("session_shutdown"));
+  h.ctx.isIdle = () => false;
+  await finishJobs(h, 3);
+  assert.equal(h.messages.length, 0);
+  const result = await h.emit("agent_before_settle", {
+    outcome: "completed",
+    entries: [],
+    continue: false,
+  });
+  assert.equal(result.continue, true);
+  assert.equal(result.entries.length, 1);
+  const [entry] = result.entries;
+  assert.equal(entry.type, "custom_message");
+  assert.equal(entry.customType, "shell-complete");
+  assert.equal(entry.details.jobs.length, 3);
+  for (let i = 0; i < 3; i++)
+    assert.match(entry.content, new RegExp(`out-${i}`));
+  assert.equal(
+    await h.emit("agent_before_settle", { outcome: "completed", entries: [] }),
+    undefined,
+  );
+});
+
+test("completions held through an aborted run are stored without starting a turn", async (t) => {
+  const h = await harness(".pi/agent/extensions/background-shell/index.ts");
+  t.after(() => h.emit("session_shutdown"));
+  h.ctx.isIdle = () => false;
+  await finishJobs(h, 2);
+  await h.emit("agent_settled", { aborted: true });
+  assert.equal(h.messages.length, 1);
+  assert.equal(h.messages[0].details.jobs.length, 2);
+  assert.deepEqual(h.messages[0].options, {
+    triggerTurn: false,
+    deliverAs: "followUp",
+  });
 });
