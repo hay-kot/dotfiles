@@ -1,18 +1,19 @@
 # Drive markdown components
 
-Drive markdown documents (`.md`) render three fenced components and `[[wikilinks]]` in ktrlr's Drive reader. The source of truth is the ktrlr repo: `src/drive_view/fences.rs`. The reader also renders the older `hive-tree`, `hive-calls`, and `hive-forge` names the same way, so old docs still read; write the `ktrlr-` names in new docs.
+Drive markdown documents (`.md`) render fenced components and `[[wikilinks]]` in ktrlr's Drive reader. This file holds the full keys for `ktrlr-tree`, `ktrlr-calls`, `ktrlr-forge` and wikilinks. The other fences (`ktrlr-chart`, `mermaid`, `glossary`) are in the `ktrlr-render` skill, which ktrlr ships and updates with each version. The source of truth is the ktrlr repo: `src/drive_view/fences.rs`. The reader also renders the older `hive-tree`, `hive-calls`, and `hive-forge` names the same way, so old docs still read; write the `ktrlr-` names in new docs.
 
 ## Where they render
 
 | Surface | Fences | Wikilinks |
 | --- | --- | --- |
 | ktrlr Drive reader | Component | Link |
+| ktrlr conversation view (your replies) | Component | Plain text |
+| ktrlr task descriptions and comments, reviews, inbox items | Component | Plain text |
 | GitHub and Gitea PR, issue, and comment bodies | YAML code block | Plain text |
 | Terminal, Obsidian, Plannotator | YAML code block | Plain text |
-| Chat messages, `ktrl task` text | YAML code block | Plain text |
 | HTML Drive documents (`.html`) | Not parsed | Not parsed |
 
-Write a fence so its YAML still reads as a plain code block, because most readers outside the Drive reader see it that way.
+Write a fence so its YAML still reads as a plain code block, because most readers outside ktrlr see it that way.
 
 ## Rules for every fence
 
@@ -162,5 +163,7 @@ There is no fence for dependency or component graphs. Use a `mermaid` fence with
 | How a call or request moves through the code | `ktrlr-calls` |
 | Components and how they depend on each other | `mermaid` `flowchart LR` |
 | Related PRs and issues | `ktrlr-forge` |
+| Numbers to compare or follow over time | `ktrlr-chart` (see `ktrlr-render`) |
+| Words used in a specific sense | `glossary` (see `ktrlr-render`) |
 | Another Drive doc | `[[wikilink]]` |
 | A comparison, or several columns per row | a markdown table |

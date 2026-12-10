@@ -33,12 +33,14 @@ Markdown docs render these as components in ktrlr's Drive reader:
 - `ktrlr-forge` fence: static PR and issue cards. Fetch the data when you write the doc.
 - `[[wikilinks]]`: links to other docs in the same space, by path or file name.
 - `mermaid` fence: diagrams. Use `flowchart LR` for dependency graphs.
+- `ktrlr-chart` and `glossary` fences: numbers and defined terms. Their keys are in the
+  `ktrlr-render` skill, not here.
 
 Read `references/fences.md` (in this skill's directory) before you write one. It has the
 YAML keys, the required fields, and where each one renders. A body that does not validate shows
-as an error above the raw YAML. Outside the Drive reader (GitHub, terminal, TUI) the
-fences show as YAML code blocks and wikilinks as plain text, so never put them in a PR or issue
-body. HTML docs do not parse them.
+as an error above the raw YAML. Outside ktrlr (GitHub, terminal, TUI) the fences show as YAML
+code blocks and wikilinks as plain text, so never put them in a PR or issue body. HTML docs do
+not parse them.
 
 ## Documents
 
@@ -65,3 +67,8 @@ ktrl drive show research/2026-12-06-topic.md
 ## In chat
 
 Still give a one or two line summary in chat, with the document path.
+
+The same fences also draw in your chat replies inside ktrlr. For a reply with numbers to compare,
+a flow, a changed-file list, a call path or a list of PRs, use a fence from here or from
+`ktrlr-render`. Put it at the start of a line, and keep to a plain sentence or table when that
+reads as well.

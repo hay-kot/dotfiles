@@ -22,6 +22,7 @@ Work independently until the exit condition passes or no useful work remains.
 - Keep implementing, testing, and documenting even if a commit, push, credential, approval, or external service is unavailable.
 - If commit signing is blocked, leave the changes uncommitted. Never disable or bypass signing.
 - Do not perform destructive, irreversible, security-sensitive, or externally visible actions without prior authorization.
+- Do not save memories (`ktrl memory add`). Nobody is there to veto a bad one. Put a lesson worth keeping in the final response and let the user decide.
 
 ## Decision trail
 
