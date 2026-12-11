@@ -123,6 +123,16 @@
       "Skill(plan-to-task)"
     ],
     "deny": [
+      "Artifact",
+      "ArtifactComments",
+      "ArtifactData",
+      "NotebookEdit",
+      "DesignSync",
+      "PushNotification",
+      "ReportFindings",
+      "SendToProject",
+      "SendToProjectContext",
+      "Workflow",
       "Bash(rm -rf:*)",
       "Bash(wget:*)",
       "Bash(git push --force:*)",
@@ -142,7 +152,8 @@
     "scaffold@hay-kot-scaffold": false,
     "cc-plugin-diff@builtin": false,
     "cc-plugin-telemetry@builtin": false,
-    "cc-plugin-plugin-authoring@builtin": false
+    "cc-plugin-plugin-authoring@builtin": false,
+    "cc-plugin-easel@builtin": false
   },
   "extraKnownMarketplaces": {
     "hay-kot-scaffold": {
@@ -164,9 +175,26 @@
   "skipDangerousModePermissionPrompt": true,
   "switchModelsOnFlag": false,
   "crossSessionInbound": "accept",
-  "agentPushNotifEnabled": true,
+  "agentPushNotifEnabled": false,
   "gitAttribution": false,
   "feedbackSurveyState": {
     "lastShownTime": 1754268608812
-  }
+  },
+  "deniedMcpServers": [
+    {
+      "serverName": "claude-artifacts"
+    },
+    {
+      "serverName": "claude.ai Gmail"
+    },
+    {
+      "serverName": "claude.ai Google Calendar"
+    },
+    {
+      "serverName": "claude.ai Google Drive"
+    },
+    {
+      "serverName": "claude.ai AllTrails"
+    }
+  ]
 }
