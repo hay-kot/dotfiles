@@ -25,7 +25,7 @@
     "anthropicExtraUsage": false
   },
   "editorPaddingX": 1,
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "quietStartup": true,
   "collapseChangelog": true,
   "terminal": {
@@ -36,6 +36,8 @@
   "theme": "dark",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents@0.78.0\",\"scope\":\"user\"}": "0.78.0",
-    "{\"source\":\"npm:pi-web-access@0.10.7\",\"scope\":\"user\"}": "0.10.7"
+    "{\"source\":\"npm:pi-web-access@0.10.7\",\"scope\":\"user\"}": "0.10.7",
+    "{\"source\":\"npm:pi-subagents@0.90.0\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:pi-web-access@0.48.0\",\"scope\":\"user\"}": "0.48.0"
   }
 }

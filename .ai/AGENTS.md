@@ -91,6 +91,15 @@ The ktrl daemon keeps long-lived memories (`ktrl memory`). Recall once at the st
 
 Run `mi --ls` to list available tasks (`mi` auto-detects Taskfile, Makefile, and mise). Prefer `mi <task-name>` over direct commands — tasks capture project-specific configuration and environment setup. Fall back to direct commands only when no task exists.
 
+## Long-Running Work
+
+Never block the conversation on work that takes more than about 30 seconds: load tests, builds, image pulls, stack startups, long test suites, watching a deploy. Start it as a background job that writes to a log file, then return control. Do not chain `sleep` and `tail` to wait for it.
+
+- Check back with a timer, a scheduled wakeup, or the harness's background-completion notice, whichever the tool offers. Pick the delay from the job's expected duration, not a short poll.
+- Say what is running, where its log is, and when you will look again, so the person can interrupt or ask for something else in the meantime.
+- Keep working on anything that does not depend on the result.
+- Stop only the jobs you started, by their id.
+
 ## Git Standards
 
 - **Never push to main.** If on main, create a branch before making changes.
