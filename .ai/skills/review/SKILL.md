@@ -227,6 +227,7 @@ In a ktrlr session (`KTRLR_SESSION` is set), also put the findings on the branch
 ktrl review put --author claude --input - <<'JSON'
 {
   "summary": "<overview sentence> Verdict: REQUEST CHANGES.",
+  "description": "<the branch description, from references/description.md>",
   "comments": [
     {"path": "auth.go", "start_line": 45, "severity": "issue",
      "text": "Swallowed error: the caller sees success on failure. Proof: go test ./auth -run TestCreateUserError printed 'expected error, got nil'. Fix: return fmt.Errorf(\"creating user: %w\", err)"}
@@ -236,6 +237,7 @@ JSON
 ```
 
 - Set `--author` to your agent's name (`claude`, `pi`, ...).
+- Write `description` from the template in `references/description.md`: what changed and why in a few lines, then before and after `mermaid` diagrams of the behavior or structure that changed, then risks and notes. Ktrlr shows it on the diff's Overview as the branch's description. Encode it as a JSON string (`\n` for line breaks); writing the JSON with a script or `jq -n --rawfile` avoids escaping by hand.
 - Write one comment per finding. Map severity: Critical and Major to `issue`, Minor to `suggestion`, Nit and Unproven to `note`. Start an Unproven comment with "Unproven:". Leave out dropped and pre-existing findings.
 - Line numbers count the branch's version of the file. Add `end_line` for a range. For removed code, add `"start_side": "deletions"` and use the base's line numbers. For a whole-file comment, use `"kind": "file"` with no lines.
 - Write `text` for the agent that will act on it: the problem, the proof, and the fix.
