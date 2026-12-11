@@ -40,6 +40,8 @@ Critical and Major need level 4 or 5. Level 3 goes under Unproven. Design and Co
 
 **Spec.** Look for the document the change implements: a plan or design in `.hive/plans/` or `.hive/designs/` (run `find .hive/ -type f`; Glob does not follow the symlink) that matches the branch or topic, the `ktrl task`, the PR's linked issue, or a path the user gave. With none, report "no spec" and skip the Spec concern.
 
+**Earlier reviews.** In a ktrlr session, read your earlier reviews of the branch (Step 8, "Read what is there"). Their findings and the user's replies under them are input: give each reviewer the threads in its area, so it checks whether they still hold instead of finding them again.
+
 ## Step 2 -- Review worktree
 
 Reviewers need a copy of the change they can run and write into:
@@ -221,7 +223,38 @@ tags: [component, topic]
 
 ## Step 8 -- Post inline in Ktrlr
 
-In a ktrlr session (`KTRLR_SESSION` is set), also put the findings on the branch diff. Ktrlr shows them inline in the session's diff view. The user dismisses the ones they disagree with and sends the rest, with their own comments, to the session's agent. Do this only when the review covered the session's own branch against its base. Skip it for a PR or another diff, because the line numbers will not match.
+In a ktrlr session (`KTRLR_SESSION` is set), also put the findings on the branch diff. The diff's Overview shows the branch description, then each comment as a thread: the file, "Comment on lines +5 to +7", the code, the comment, its replies, a Reply box and Resolve. The user replies, resolves the ones they disagree with, and sends the rest, with their own comments, to the session's agent. Do this only when the review covered the session's own branch against its base. Skip it for a PR or another diff, because the line numbers will not match. If `KTRLR_SESSION` is unset, or the session is on the default branch, skip this step.
+
+### Read what is there
+
+```bash
+ktrl review state "$KTRLR_SESSION"                                # open agent reviews, their threads, files marked viewed
+ktrl review list --session "$KTRLR_SESSION" --author claude      # every review of yours, sent and dismissed included
+```
+
+`state` has only reviews still open. A comment the user already sent to the agent is in `list` with status `sent`, and the agent may have fixed it since. Each comment has its id (`rc-...`), file, lines, status and the replies under it. When no earlier review of yours exists, go to "Put the review".
+
+### Re-review: answer threads, do not repeat them
+
+For each earlier finding of yours that is `open` or `sent`, check it against the current branch and the findings of this review:
+
+- **Fixed.** Reply with what fixed it and the proof, then resolve the thread:
+  ```bash
+  ktrl review reply "$KTRLR_SESSION" --comment rc-1a2b3c4d --text "Fixed in 3f2c1ab: go test ./auth -run TestCreateUserError passes."
+  ktrl review dismiss "$KTRLR_SESSION" --comment rc-1a2b3c4d
+  ```
+- **Still there.** Reply with the new proof. Do not resolve it, and leave it out of the new put. A reply reopens a sent comment, so the user sees it again.
+- **No longer applies** (the code is gone, or the finding was wrong). Reply with one line that says why, then resolve it.
+
+A reply goes on a root comment only, not on a reply, and a dismissed comment refuses one. `dismiss` changes only open comments: reply first, which reopens a sent comment, then dismiss.
+
+Clear your old reviews only when their threads no longer point at real code, for example after a rebase or rewrite of the branch: `ktrl review clear "$KTRLR_SESSION" --author claude`. That dismisses every open comment of yours at once, so then put the whole review again, findings that still hold included. Never clear or dismiss another author's review or comments.
+
+The user owns the draft and the send: do not call `review comment`, `uncomment`, `send`, `seen` or `viewed`.
+
+### Put the review
+
+Put only the findings that no earlier thread holds. On a first review that is all of them.
 
 ```bash
 ktrl review put --author claude --input - <<'JSON'
@@ -229,18 +262,19 @@ ktrl review put --author claude --input - <<'JSON'
   "summary": "<overview sentence> Verdict: REQUEST CHANGES.",
   "description": "<the branch description, from references/description.md>",
   "comments": [
-    {"path": "auth.go", "start_line": 45, "severity": "issue",
+    {"path": "auth.go", "start_line": 45, "end_line": 47, "severity": "issue",
      "text": "Swallowed error: the caller sees success on failure. Proof: go test ./auth -run TestCreateUserError printed 'expected error, got nil'. Fix: return fmt.Errorf(\"creating user: %w\", err)"}
   ]
 }
 JSON
 ```
 
-- Set `--author` to your agent's name (`claude`, `pi`, ...).
-- Write `description` from the template in `references/description.md`: what changed and why in a few lines, then before and after `mermaid` diagrams of the behavior or structure that changed, then risks and notes. Ktrlr shows it on the diff's Overview as the branch's description. Encode it as a JSON string (`\n` for line breaks); writing the JSON with a script or `jq -n --rawfile` avoids escaping by hand.
+- Set `--author` to your agent's name (`claude`, `pi`, ...), and use the same name in `--author` for `list` and `clear`.
+- End `summary` with `Verdict: APPROVE`, `Verdict: REQUEST CHANGES` or `Verdict: NEEDS DISCUSSION`. The Overview reads the verdict from that phrase. On a re-review, say in the summary how many earlier threads you resolved and how many still hold.
+- Write `description` from the template in `references/description.md` on the first review. The Overview shows the newest description above the commits, so on a re-review add one only when the branch changed what the last one says. Encode it as a JSON string (`\n` for line breaks); writing the JSON with a script or `jq -n --rawfile` avoids escaping by hand.
 - Write one comment per finding. Map severity: Critical and Major to `issue`, Minor to `suggestion`, Nit and Unproven to `note`. Start an Unproven comment with "Unproven:". Leave out dropped and pre-existing findings.
-- Line numbers count the branch's version of the file. Add `end_line` for a range. For removed code, add `"start_side": "deletions"` and use the base's line numbers. For a whole-file comment, use `"kind": "file"` with no lines.
+- Each comment becomes a thread that quotes its lines, so cover the lines that show the defect and no more (at most 200 rows). Line numbers count the branch's version of the file; add `end_line` for a range. For removed code, add `"start_side": "deletions"` and use the base's line numbers; a range from removed to added lines sets `"end_side": "additions"`. The lines must be rows of the diff: changed lines or their context. For a whole-file comment, use `"kind": "file"` with no lines.
 - Write `text` for the agent that will act on it: the problem, the proof, and the fix.
 - Every put adds a new review; a later put never replaces an earlier one. Put the whole review once.
+- With no new findings and nothing new to describe, skip the put: the replies and resolves are the re-review. Put a summary-only review when the verdict changed, so the Overview shows it.
 - A refused review stores nothing and lists each comment to fix. Fix those and put again.
-- If `KTRLR_SESSION` is unset, or the session is on the default branch, skip this step.

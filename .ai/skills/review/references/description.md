@@ -34,3 +34,4 @@ Rules:
 - A change with no behavior or structure to draw (docs, a rename, a dependency bump) gets one or two sentences and no diagrams.
 - Quote no findings here, and give no verdict: those are the summary's.
 - Keep the description under 16000 characters, the limit `ktrl review put` takes.
+- The Overview shows the newest description a review put. On a re-review, write a new one only when the branch changed what the last one says.
