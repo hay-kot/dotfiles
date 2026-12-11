@@ -31,6 +31,8 @@ Markdown docs render these as components in ktrlr's Drive reader:
   renamed status and a note per file.
 - `ktrlr-calls` fence: a call tree. The reader selects a row to read its explanation.
 - `ktrlr-forge` fence: static PR and issue cards. Fetch the data when you write the doc.
+- `ktrlr-chart` fence: a line chart of data written into the block (ktrlr runs no query), with
+  optional buttons that link to the source.
 - `[[wikilinks]]`: links to other docs in the same space, by path or file name.
 - `mermaid` fence: diagrams. Use `flowchart LR` for dependency graphs.
 - `ktrlr-chart` and `glossary` fences: numbers and defined terms. Their keys are in the

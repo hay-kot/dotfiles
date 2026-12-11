@@ -19,9 +19,18 @@ data-flow diagrams, failure analysis, decision records. For short notes, plain
 markdown is fine.
 
 Markdown docs already render file trees (`ktrlr-tree`), call paths (`ktrlr-calls`),
-PR and issue cards (`ktrlr-forge`), mermaid diagrams, and `[[wikilinks]]`, and HTML
-docs render none of them (see `references/fences.md` in the `drive` skill).
-When those carry the doc, write markdown instead of HTML.
+PR and issue cards (`ktrlr-forge`), charts (`ktrlr-chart`: time series, bar, line,
+histogram and stat tiles, with hover, a legend and a table view), mermaid
+diagrams, and `[[wikilinks]]`, and HTML docs render none of them (see
+`references/fences.md` in the `drive` skill). When those carry the doc, write
+markdown instead of HTML.
+
+**Charts.** When the numbers are the finding (a regression, a latency spike, a
+cost split), write a markdown doc with a `ktrlr-chart` fence: the reader can
+hover, hide series and read the values as a table, and Ktrlr Cloud draws the
+same chart. In an HTML doc, a chart is an inline SVG that follows the `dataviz`
+skill (thin marks, one axis, text in text tokens, a legend for two or more
+series), drawn from the data in the page, never a screenshot of a dashboard.
 
 ## Workflow
 

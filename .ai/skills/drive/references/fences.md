@@ -1,6 +1,6 @@
 # Drive markdown components
 
-Drive markdown documents (`.md`) render fenced components and `[[wikilinks]]` in ktrlr's Drive reader. This file holds the full keys for `ktrlr-tree`, `ktrlr-calls`, `ktrlr-forge` and wikilinks. The other fences (`ktrlr-chart`, `mermaid`, `glossary`) are in the `ktrlr-render` skill, which ktrlr ships and updates with each version. The source of truth is the ktrlr repo: `src/drive_view/fences.rs`. The reader also renders the older `hive-tree`, `hive-calls`, and `hive-forge` names the same way, so old docs still read; write the `ktrlr-` names in new docs.
+Drive markdown documents (`.md`) render four fenced components and `[[wikilinks]]` in ktrlr's Drive reader. The source of truth is the ktrlr repo: `src/markdown/fences.rs` and `src/markdown/chart/`. Agent feed `md` cards render the same fences. The reader also renders the older `hive-tree`, `hive-calls`, and `hive-forge` names the same way, so old docs still read; write the `ktrlr-` names in new docs.
 
 ## Where they render
 
@@ -135,6 +135,121 @@ items:
 ```
 ````
 
+## ktrlr-chart: charts
+
+A chart drawn from data you write into the block. ktrlr never runs a query: the fence is everything the chart shows, so fetch the data (gcx, a benchmark, a log count) when you write the doc. The Drive reader, feed cards and Ktrlr Cloud draw the same chart.
+
+Pick `kind` by what the reader must see:
+
+| The reader must see | `kind` | Axis keys |
+| --- | --- | --- |
+| Values over time: a latency spike, an error rate around a deploy | `timeseries` (default) | `start` and `step`, or `times` |
+| Amounts per category: errors per service, cost per team | `bar` | `categories`; `orientation`, `layout` |
+| A trend over ordered steps that are not times: releases, builds | `line` | `categories` |
+| How one measure spreads: a latency distribution | `histogram` | `edges` |
+| A few headline numbers right now | `stat` | none |
+
+A single number with no comparison is a sentence, not a chart. More than about 7 categories that all matter, or several columns per row, read better as a table.
+
+Keys for every kind:
+
+- `title` (required): the chart's name.
+- `unit` (optional): text such as `req/s`, or a Grafana unit id: `reqps`, `ms`, `s`, `bytes`, `percent`. Axes in `bytes`, `s` and `ms` step in whole KiB, minutes and so on.
+- `as_of` (optional, but set it): when you took the data, such as `2026-12-08T21:40Z`. A UTC stamp shows on the reader's clock.
+- `series` (required): a list. Each item has `name` and `values`, numbers with `null` for a gap or a missing bar. Every series has the same number of values, except in `stat`.
+- `thresholds` (optional; timeseries, line and bar): up to 4 items of `value` and an optional `label`, such as an SLO or a budget. Each draws a line across the plot.
+- `links` (optional): a list of `label` and `url` (`http` or `https` only). Each draws a button in the header that opens the source.
+
+Keys per kind:
+
+- `timeseries`: `start` and `step` (unix seconds of the first value, seconds between values), or `times` (one unix second per value, ascending), not both. `fill: area` fills under each line.
+- `bar`: `categories`, one label per value. Quote a label YAML would read as a number, such as `"1.10"`. `orientation: horizontal` puts the categories down the side: use it for long labels or more than about 8 categories, and sort them largest first. `layout: stacked` stacks the series into one bar per category, for parts of a whole; stacked values must be 0 or more. The defaults are `vertical` and `grouped`.
+- `line`: `categories`, as for `bar`. `fill: area` fills under each line and starts the axis at zero.
+- `histogram`: `edges`, the bin edges in ascending order, one more than the values. One series of counts; `unit` is the edges' unit.
+- `stat`: one tile per series with its name, its last value, and a sparkline of its values when it has two or more. A series may set its own `unit`, because tiles rarely share one.
+
+Limits: 1,500 values a series (widen the step), 100 categories or bins, 256 KiB a body. The first 8 series draw; the rest show as "N more series". A series keeps its colour by its position in `series`.
+
+From `gcx metrics query EXPR --since 6h --step 1m -o json`: each `data.result[]` is a series. Name it from its `metric` labels. The first `values` pair's timestamp is `start`, the query's step is `step`, and each pair's second item, as a number, is a value. Put `null` where a step has no sample.
+
+````markdown
+```ktrlr-chart
+title: p95 latency by service
+unit: ms
+as_of: 2026-12-08T21:40Z
+start: 1796744400
+step: 60
+series:
+  - name: checkout
+    values: [182.4, 185.0, null, 431.2, 190.8]
+  - name: search
+    values: [95.3, 96.1, 94.8, 99.0, 95.5]
+thresholds:
+  - value: 300
+    label: SLO
+links:
+  - label: Grafana
+    url: https://example.grafana.net/d/abc123?from=now-6h
+```
+````
+
+````markdown
+```ktrlr-chart
+title: Errors by service, last hour
+kind: bar
+unit: errors
+categories: [checkout, search, payments]
+series:
+  - name: us-east
+    values: [42, 18, 7]
+  - name: eu-west
+    values: [30, 22, 12]
+```
+````
+
+````markdown
+```ktrlr-chart
+title: p95 latency by endpoint
+kind: bar
+orientation: horizontal
+unit: ms
+categories: [/api/checkout/confirm, /api/search, /api/cart]
+series:
+  - name: p95
+    values: [612, 480, 302]
+thresholds:
+  - value: 500
+    label: SLO 500 ms
+```
+````
+
+````markdown
+```ktrlr-chart
+title: Checkout request latency
+kind: histogram
+unit: ms
+edges: [0, 25, 50, 100, 250, 1000]
+series:
+  - name: requests
+    values: [120, 1180, 860, 210, 12]
+```
+````
+
+````markdown
+```ktrlr-chart
+title: Checkout right now
+kind: stat
+as_of: 2026-12-08T21:40Z
+series:
+  - name: Error rate
+    unit: percent
+    values: [0.4, 0.6, 0.9, 0.5]
+  - name: p95 latency
+    unit: ms
+    values: [212, 240, 251]
+```
+````
+
 ## Wikilinks
 
 Link to another document in the same Drive space:
@@ -163,7 +278,11 @@ There is no fence for dependency or component graphs. Use a `mermaid` fence with
 | How a call or request moves through the code | `ktrlr-calls` |
 | Components and how they depend on each other | `mermaid` `flowchart LR` |
 | Related PRs and issues | `ktrlr-forge` |
-| Numbers to compare or follow over time | `ktrlr-chart` (see `ktrlr-render`) |
+| Numbers over time (metrics, benchmarks, counts) | `ktrlr-chart` (`timeseries`) |
+| Amounts per category, or parts of a whole | `ktrlr-chart` (`bar`) |
+| A trend across releases or builds | `ktrlr-chart` (`line`) |
+| How values spread (latency, sizes) | `ktrlr-chart` (`histogram`) |
+| A few headline numbers | `ktrlr-chart` (`stat`) |
 | Words used in a specific sense | `glossary` (see `ktrlr-render`) |
 | Another Drive doc | `[[wikilink]]` |
 | A comparison, or several columns per row | a markdown table |
