@@ -412,9 +412,9 @@ backend = "npm:@earendil-works/pi-coding-agent"
 specifiers = ["1.8.0"]
 
 [[tools."npm:@vue/language-server"]]
-version = "3.3.14"
+version = "3.4.0"
 backend = "npm:@vue/language-server"
-specifiers = ["3.3.14"]
+specifiers = ["3.4.0"]
 
 [[tools."npm:bash-language-server"]]
 version = "5.8.1"
