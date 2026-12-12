@@ -432,7 +432,7 @@ backend = "npm:pnpm"
 specifiers = ["latest"]
 
 [[tools."npm:prettier"]]
-version = "3.10.1"
+version = "3.10.2"
 backend = "npm:prettier"
 specifiers = ["latest"]
 
