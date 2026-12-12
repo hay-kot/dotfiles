@@ -6,4 +6,4 @@
 "github:hay-kot/prassets" = "0.1.0"
 # bin/pr-record loads Playwright from this install when the repo it runs in
 # has none of its own.
-"npm:playwright" = "1.65.1"
+"npm:playwright" = "1.65.2"
