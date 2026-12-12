@@ -31,7 +31,7 @@ sccache = "0.20.1"          # shared rust compile cache (~/.cargo/config.toml ru
 "npm:bash-language-server" = "5.8.1"
 "npm:yaml-language-server" = "2.0.0"
 "npm:typescript-language-server" = "6.1.0"
-"npm:@vue/language-server" = "3.3.14"
+"npm:@vue/language-server" = "3.4.0"
 "npm:vscode-langservers-extracted" = "4.10.0"  # eslint, html, css, json
 
 # -------------------------------------------------------
