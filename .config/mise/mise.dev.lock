@@ -383,7 +383,7 @@ backend = "go:golang.org/x/tools/cmd/gonew"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/gopls"]]
-version = "0.24.0"
+version = "0.25.0"
 backend = "go:golang.org/x/tools/gopls"
 specifiers = ["latest"]
 
