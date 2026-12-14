@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { harness, plainTheme, tui } from "./runtime.mjs";
 
@@ -242,7 +243,15 @@ async function inKtrlr(run) {
 function fakeKtrl(h, replies) {
   const calls = [];
   h.api.exec = async (command, args, options) => {
-    calls.push({ command, args });
+    const input = args.indexOf("--input");
+    calls.push({
+      command,
+      args,
+      input:
+        input < 0
+          ? undefined
+          : JSON.parse(readFileSync(args[input + 1], "utf8")),
+    });
     const reply = replies(args, options);
     if (reply instanceof Error)
       return { stdout: "", stderr: reply.message, code: 1 };
@@ -251,26 +260,28 @@ function fakeKtrl(h, replies) {
   return calls;
 }
 
-test("in a ktrlr session questions go through ktrl ask and map back to answers", async () => {
+test("in a ktrlr session all questions go in one ktrl ask and map back to answers", async () => {
   await inKtrlr(async () => {
     const h = await harness(".pi/agent/extensions/ask-user-question.ts");
     h.ctx.ui.custom = () => assert.fail("the TUI dialog must not open");
     const first = question();
     const multi = question("Style", true);
     const skipped = question("Docs");
-    const answers = {
-      "ask-1": { status: "answered", answer: ["Second option", "plus a note"] },
-      "ask-2": {
-        status: "answered",
-        answer: [first.options[0].label, "typed extra"],
-      },
-      "ask-3": { status: "cancelled", note: "skipped" },
-    };
-    let created = 0;
+    let waits = 0;
     const calls = fakeKtrl(h, (args) => {
-      if (args[1] === "create")
-        return { id: `ask-${++created}`, status: "pending" };
-      if (args[1] === "wait") return { id: args[2], ...answers[args[2]] };
+      if (args[1] === "create") return { id: "ask-1", status: "pending" };
+      if (args[1] === "wait" && ++waits === 1)
+        return { id: args[2], status: "pending" };
+      if (args[1] === "wait")
+        return {
+          id: args[2],
+          status: "answered",
+          answers: [
+            { picked: ["Second option"], other: "plus a note" },
+            { picked: [first.options[0].label], other: "typed extra" },
+            { picked: [], other: null },
+          ],
+        };
     });
     const response = await h.tools
       .get("ask_user_question")
@@ -284,20 +295,21 @@ test("in a ktrlr session questions go through ktrl ask and map back to answers",
 
     assert.deepEqual(
       calls.map((c) => c.args.slice(0, 2).join(" ")),
-      [
-        "ask create",
-        "ask create",
-        "ask create",
-        "ask wait",
-        "ask wait",
-        "ask wait",
-      ],
+      ["ask create", "ask wait", "ask wait"],
     );
-    const create = calls[1].args;
-    assert.equal(create[2], multi.question);
-    assert.ok(create.includes("--multi"));
-    assert.ok(create.includes(`Second option::Another choice.`));
-    assert.deepEqual(create.slice(-2), ["--wait", "0"]);
+    const create = calls[0];
+    assert.deepEqual(create.args.slice(-2), ["--wait", "0"]);
+    assert.equal(create.input.questions.length, 3);
+    assert.deepEqual(create.input.questions[1], {
+      question: multi.question,
+      header: multi.header,
+      options: multi.options.map(({ label, description }) => ({
+        label,
+        description,
+      })),
+      multi: true,
+      other: true,
+    });
 
     const [single, many, chat] = response.details.answers;
     assert.equal(single.kind, "option");
@@ -341,14 +353,36 @@ test("a failing ktrl outside the TUI reports ktrl_failed", async () => {
   });
 });
 
-test("an abort cancels the asks still pending in ktrlr", async () => {
+test("a cancelled ktrl ask maps every question to chat", async () => {
+  await inKtrlr(async () => {
+    const h = await harness(".pi/agent/extensions/ask-user-question.ts");
+    fakeKtrl(h, (args) => {
+      if (args[1] === "create") return { id: "ask-1", status: "pending" };
+      if (args[1] === "wait")
+        return { id: args[2], status: "cancelled", note: "skipped" };
+    });
+    const response = await h.tools
+      .get("ask_user_question")
+      .execute(
+        "q",
+        { questions: [question(), question("Style")] },
+        undefined,
+        undefined,
+        h.ctx,
+      );
+    assert.deepEqual(
+      response.details.answers.map((a) => a.kind),
+      ["chat", "chat"],
+    );
+  });
+});
+
+test("an abort cancels the ask still pending in ktrlr", async () => {
   await inKtrlr(async () => {
     const h = await harness(".pi/agent/extensions/ask-user-question.ts");
     const controller = new AbortController();
-    let created = 0;
     const calls = fakeKtrl(h, (args) => {
-      if (args[1] === "create")
-        return { id: `ask-${++created}`, status: "pending" };
+      if (args[1] === "create") return { id: "ask-1", status: "pending" };
       if (args[1] === "wait") {
         controller.abort();
         return new Error("killed");
@@ -367,7 +401,7 @@ test("an abort cancels the asks still pending in ktrlr", async () => {
     assert.equal(response.details.cancelled, true);
     assert.deepEqual(
       calls.filter((c) => c.args[1] === "cancel").map((c) => c.args[2]),
-      ["ask-1", "ask-2"],
+      ["ask-1"],
     );
   });
 });

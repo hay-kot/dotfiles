@@ -10,6 +10,9 @@ import {
   visibleWidth,
   wrapTextWithAnsi,
 } from "@earendil-works/pi-tui";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Type } from "typebox";
 
 const MAX_QUESTIONS = 4;
@@ -25,7 +28,6 @@ const RESERVED_LABELS = new Set([
   CHAT_LABEL,
   "Next question",
 ]);
-const KTRL_OPTION_SEPARATOR = "::";
 const DECLINE_MESSAGE = "User declined to answer questions";
 const CHAT_MESSAGE =
   "User wants to chat about this. Continue the conversation to help them decide.";
@@ -58,10 +60,14 @@ interface QuestionnaireResult {
   cancelled: boolean;
   error?: string;
 }
+interface KtrlAnswered {
+  picked: string[];
+  other?: string | null;
+}
 interface KtrlAsk {
   id: string;
   status: "pending" | "answered" | "cancelled";
-  answer?: string[];
+  answers?: KtrlAnswered[];
   note?: string;
 }
 
@@ -138,8 +144,6 @@ function validate(params: QuestionParams): string | undefined {
         return "Option labels must be unique within a question";
       if (option.label.length > MAX_LABEL_LENGTH)
         return "Option labels must contain at most 60 characters";
-      if (option.label.includes(KTRL_OPTION_SEPARATOR))
-        return `Option labels must not contain "${KTRL_OPTION_SEPARATOR}"`;
       labels.add(option.label);
     }
   }
@@ -182,46 +186,61 @@ async function runKtrl(
   return JSON.parse(res.stdout) as KtrlAsk;
 }
 
-function ktrlCreateArgs(question: QuestionData): string[] {
-  const args = [
-    "ask",
-    "create",
-    question.question,
-    "--header",
-    question.header,
-  ];
-  for (const option of question.options)
-    args.push(
-      "--option",
-      `${option.label}${KTRL_OPTION_SEPARATOR}${option.description}`,
-    );
-  if (question.multiSelect) args.push("--multi");
-  args.push("--wait", "0");
-  return args;
+function ktrlAskInput(questions: QuestionData[]) {
+  return {
+    questions: questions.map((q) => ({
+      question: q.question,
+      header: q.header,
+      options: q.options.map(({ label, description }) => ({
+        label,
+        description,
+      })),
+      multi: Boolean(q.multiSelect),
+      other: true,
+    })),
+  };
 }
 
-// ktrl reports picked labels and typed text in one list, so anything that is
-// not an option label is text the person typed.
+// pi.exec has no stdin, so the ask JSON goes through a temp file.
+async function createKtrlAsk(
+  pi: ExtensionAPI,
+  questions: QuestionData[],
+  signal?: AbortSignal,
+): Promise<KtrlAsk> {
+  const dir = await mkdtemp(join(tmpdir(), "pi-ask-"));
+  try {
+    const file = join(dir, "ask.json");
+    await writeFile(file, JSON.stringify(ktrlAskInput(questions)));
+    return await runKtrl(
+      pi,
+      ["ask", "create", "--input", file, "--wait", "0"],
+      signal,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+// A question the person left out comes back with no picks and no text; it
+// maps to chat so the agent follows up instead of assuming an answer.
 function ktrlAnswer(
   index: number,
   question: QuestionData,
-  ask: KtrlAsk,
+  answered: KtrlAnswered | undefined,
 ): QuestionAnswer {
   const base = { questionIndex: index, question: question.question };
-  if (ask.status !== "answered")
+  const typed = answered?.other?.trim() ?? "";
+  const picked = question.options.filter((o) =>
+    answered?.picked.includes(o.label),
+  );
+  if (!picked.length && !typed)
     return { ...base, kind: "chat", answer: CHAT_LABEL };
-  const values = ask.answer ?? [];
-  const picked = question.options.filter((o) => values.includes(o.label));
-  const typed = values
-    .filter((v) => !question.options.some((o) => o.label === v))
-    .join("\n")
-    .trim();
   if (question.multiSelect)
     return {
       ...base,
       kind: "multi",
       answer: null,
-      selected: values,
+      selected: [...picked.map((o) => o.label), ...(typed ? [typed] : [])],
       preview:
         picked
           .map((o) => o.preview)
@@ -240,32 +259,31 @@ function ktrlAnswer(
   return { ...base, kind: "custom", answer: typed };
 }
 
-// All questions are posted before waiting so the person sees the whole set at
-// once, as in the TUI dialog. Asks still pending when this returns (abort or
-// error) are cancelled so they don't linger in ktrlr.
+// All questions go in one ask so ktrlr shows them on a single card. An ask
+// still pending when this returns (abort or error) is cancelled so it doesn't
+// linger in ktrlr.
 async function askViaKtrl(
   pi: ExtensionAPI,
   questions: QuestionData[],
   signal?: AbortSignal,
 ): Promise<QuestionnaireResult> {
-  const ids: string[] = [];
-  const settled = new Set<string>();
+  let ask = await createKtrlAsk(pi, questions, signal);
+  const id = ask.id;
   try {
-    for (const question of questions)
-      ids.push((await runKtrl(pi, ktrlCreateArgs(question), signal)).id);
-    const answers: QuestionAnswer[] = [];
-    for (const [index, question] of questions.entries()) {
-      const id = ids[index]!;
-      const ask = await runKtrl(pi, ["ask", "wait", id], signal);
-      settled.add(id);
-      answers.push(ktrlAnswer(index, question, ask));
-    }
-    return { answers, cancelled: false };
+    while (ask.status === "pending")
+      ask = await runKtrl(pi, ["ask", "wait", id], signal);
   } finally {
-    for (const id of ids)
-      if (!settled.has(id))
-        await pi.exec("ktrl", ["ask", "cancel", id]).catch(() => undefined);
+    if (ask.status === "pending")
+      await pi.exec("ktrl", ["ask", "cancel", id]).catch(() => undefined);
   }
+  const answers = questions.map((question, index) =>
+    ktrlAnswer(
+      index,
+      question,
+      ask.status === "answered" ? ask.answers?.[index] : undefined,
+    ),
+  );
+  return { answers, cancelled: false };
 }
 
 async function questionnaire(

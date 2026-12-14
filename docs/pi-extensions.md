@@ -146,6 +146,12 @@ Option labels and descriptions wrap under their text, not under the number
 or selection marker. Resizing recalculates layout. Previews appear below the
 options and return with the selected answers.
 
+Inside a ktrlr session (`KTRLR_SESSION` set), the tool sends every question
+as one `ktrl ask create --input` call, so ktrlr shows them on a single card
+and the person answers them together. A question left unanswered, or a
+cancelled ask, comes back as "Chat about this". If `ktrl` fails, the tool
+falls back to the terminal dialog.
+
 The custom question UI requires terminal mode. RPC, JSON, and print modes
 return an explicit unsupported-UI result rather than trying to open a terminal
 component.
