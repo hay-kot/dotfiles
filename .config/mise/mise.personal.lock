@@ -14,6 +14,6 @@ url = "https://github.com/hay-kot/prassets/releases/download/v0.1.0/pra_Darwin_a
 url_api = "https://api.github.com/repos/hay-kot/prassets/releases/assets/784465010"
 
 [[tools."npm:playwright"]]
-version = "1.65.1"
+version = "1.65.2"
 backend = "npm:playwright"
-specifiers = ["1.65.1"]
+specifiers = ["1.65.2"]
