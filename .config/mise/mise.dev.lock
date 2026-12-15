@@ -427,7 +427,7 @@ backend = "npm:eslint"
 specifiers = ["latest"]
 
 [[tools."npm:pnpm"]]
-version = "12.26.0"
+version = "12.27.0"
 backend = "npm:pnpm"
 specifiers = ["latest"]
 
