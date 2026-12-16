@@ -358,7 +358,7 @@ backend = "go:github.com/twpayne/go-jsonstruct/v3/cmd/gojsonstruct"
 specifiers = ["v3.4.0"]
 
 [[tools."go:golang.org/x/perf/cmd/benchstat"]]
-version = "0.0.0-20261117185222-4febdb082b2c"
+version = "0.0.0-20261209194708-331cfee220ce"
 backend = "go:golang.org/x/perf/cmd/benchstat"
 specifiers = ["latest"]
 
