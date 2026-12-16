@@ -44,6 +44,8 @@ try {
         ".pi/agent/extensions/background-shell/jobs.ts",
         ".pi/agent/extensions/goal/index.ts",
         ".pi/agent/extensions/goal/state.ts",
+        ".pi/agent/extensions/cron/index.ts",
+        ".pi/agent/extensions/cron/cron.ts",
       ].map((path) => resolve(path)),
     }),
   );
