@@ -407,9 +407,9 @@ checksum = "sha256:6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be
 url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz"
 
 [[tools."npm:@earendil-works/pi-coding-agent"]]
-version = "1.8.0"
+version = "1.10.0"
 backend = "npm:@earendil-works/pi-coding-agent"
-specifiers = ["1.8.0"]
+specifiers = ["1.10.0"]
 
 [[tools."npm:@vue/language-server"]]
 version = "3.4.1"
