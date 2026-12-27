@@ -12,6 +12,10 @@ export interface CompletedJob {
   status?: string;
   path?: string;
   summary?: string;
+  // Data for a program that reads the session, such as ktrlr. Older messages lack it.
+  exitCode?: number | null;
+  startedAt?: number;
+  endedAt?: number;
 }
 
 // Messages persisted before batching carry a single job's status and summary

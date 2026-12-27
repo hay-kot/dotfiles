@@ -27,6 +27,9 @@ const DOUBLE_PRESS_MS = 750;
 const JOB_EVENT = "dotfiles:shell-jobs";
 // Jobs that finish within this window of each other share one message.
 const BATCH_MS = 50;
+// Tells an RPC client of an end at once. The message for the model waits until
+// the run settles.
+const END_ENTRY = "shell-end";
 
 interface Completion extends CompletedJob {
   output: string;
@@ -90,11 +93,38 @@ export default function backgroundShell(pi: ExtensionAPI) {
   let backgroundPress: { jobId: string; at: number } | undefined;
   const toolJobs = new Map<string, ShellJob>();
   const pending: Completion[] = [];
+  // Jobs an RPC client stopped with /shells kill. The person asked for that end,
+  // so the model gets the message but no turn to answer it.
+  const stoppedByClient = new Set<string>();
   let flushTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function completed(job: ShellJob): CompletedJob {
+    return {
+      id: job.id,
+      status: job.status,
+      path: job.path,
+      summary: summary(job),
+      exitCode: job.exitCode,
+      startedAt: job.startedAt,
+      endedAt: job.endedAt,
+    };
+  }
+
+  function tellClient(ended: CompletedJob[]) {
+    try {
+      pi.appendEntry(END_ENTRY, { jobs: ended } satisfies CompletionDetails);
+    } catch {
+      // pi could not write its session file. This runs in a child process
+      // listener, where an error would end pi and its other shells.
+    }
+  }
 
   function takePending() {
     const batch = pending.splice(0);
-    return batch.length ? completionMessage(batch) : undefined;
+    if (!batch.length) return undefined;
+    const wakes = batch.some((job) => !stoppedByClient.has(job.id ?? ""));
+    for (const job of batch) stoppedByClient.delete(job.id ?? "");
+    return { message: completionMessage(batch), wakes };
   }
 
   // While the agent runs, completions wait for agent_before_settle so a burst
@@ -104,9 +134,12 @@ export default function backgroundShell(pi: ExtensionAPI) {
     flushTimer = setTimeout(() => {
       flushTimer = undefined;
       if (closing || !context?.isIdle()) return;
-      const message = takePending();
-      if (message)
-        pi.sendMessage(message, { triggerTurn: true, deliverAs: "followUp" });
+      const taken = takePending();
+      if (taken)
+        pi.sendMessage(taken.message, {
+          triggerTurn: taken.wakes,
+          deliverAs: "followUp",
+        });
     }, BATCH_MS);
   }
 
@@ -143,13 +176,9 @@ export default function backgroundShell(pi: ExtensionAPI) {
     unsubscribeQuery ??= pi.events.on("dotfiles:shell-query", update);
     jobs ??= new ShellJobs(update, (job) => {
       if (closing) return;
-      pending.push({
-        id: job.id,
-        status: job.status,
-        path: job.path,
-        summary: summary(job),
-        output: readJobOutput(job, 8 * 1024),
-      });
+      const ended = completed(job);
+      pending.push({ ...ended, output: readJobOutput(job, 8 * 1024) });
+      if (context?.mode === "rpc" && !context.isIdle()) tellClient([ended]);
       scheduleFlush();
     });
     return jobs;
@@ -267,6 +296,7 @@ export default function backgroundShell(pi: ExtensionAPI) {
             jobId: error.job.id,
             status: "running",
             fullOutputPath: error.job.path,
+            startedAt: error.job.startedAt,
           },
           structuredContent: {
             output: readJobOutput(error.job),
@@ -402,8 +432,13 @@ export default function backgroundShell(pi: ExtensionAPI) {
       const queue = manager(ctx);
       const [action, id] = args.trim().split(/\s+/);
       if (action === "kill") {
-        if (id === "all") for (const job of queue.running()) queue.stop(job.id);
-        else queue.stop(id ?? "");
+        const stopping =
+          id === "all" ? queue.running().map((job) => job.id) : [id ?? ""];
+        for (const jobId of stopping) {
+          const wasRunning = queue.running().some((job) => job.id === jobId);
+          queue.stop(jobId);
+          if (ctx.mode === "rpc" && wasRunning) stoppedByClient.add(jobId);
+        }
       } else if (action === "output") {
         const job = queue.jobs.get(id ?? "");
         if (!job) throw new Error(`Unknown shell job: ${id}`);
@@ -472,19 +507,19 @@ export default function backgroundShell(pi: ExtensionAPI) {
   });
   pi.on("agent_before_settle", (event) => {
     if (event.outcome !== "completed") return undefined;
-    const message = takePending();
-    if (!message) return undefined;
+    const taken = takePending();
+    if (!taken) return undefined;
     return {
-      entries: [...event.entries, { type: "custom_message", ...message }],
-      continue: true,
+      entries: [...event.entries, { type: "custom_message", ...taken.message }],
+      continue: event.continue || taken.wakes,
     };
   });
   pi.on("agent_settled", (event) => {
     if (closing) return;
-    const message = takePending();
-    if (message)
-      pi.sendMessage(message, {
-        triggerTurn: !event.aborted,
+    const taken = takePending();
+    if (taken)
+      pi.sendMessage(taken.message, {
+        triggerTurn: !event.aborted && taken.wakes,
         deliverAs: "followUp",
       });
   });
@@ -497,15 +532,22 @@ export default function backgroundShell(pi: ExtensionAPI) {
     blockingPrompts = Math.max(0, blockingPrompts - 1);
     update();
   });
-  pi.on("session_shutdown", async () => {
+  pi.on("session_shutdown", async (event) => {
     closing = true;
     clearTimeout(flushTimer);
     flushTimer = undefined;
     pending.length = 0;
+    stoppedByClient.clear();
     focusFooter(false);
     blockingPrompts = 0;
     backgroundPress = undefined;
+    // pi goes on after a reload, so a client cannot tell that these shells ended.
+    const killed =
+      event.reason === "reload" && context?.mode === "rpc"
+        ? (jobs?.running().filter((job) => job.background) ?? [])
+        : [];
     await jobs?.close();
+    if (killed.length) tellClient(killed.map(completed));
     toolJobs.clear();
     process.removeListener("exit", killOnExit);
     unsubscribeQuery?.();
