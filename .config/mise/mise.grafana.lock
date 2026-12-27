@@ -3,12 +3,12 @@
 lockfile_version = 3
 
 [[tools."github:grafana/gcx"]]
-version = "1.10.0"
+version = "1.12.0"
 backend = "github:grafana/gcx"
-specifiers = ["v1.10.0"]
+specifiers = ["v1.12.0"]
 
 [tools."github:grafana/gcx"."platforms.macos-arm64"]
-checksum = "sha256:79e3d324ab862c7c18b32af141216cabce052c051b59d3b383b4c5dea1048e2b"
-url = "https://github.com/grafana/gcx/releases/download/v1.10.0/gcx_1.10.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/grafana/gcx/releases/assets/845205135"
+checksum = "sha256:abaa22dde8fb95a0950cf8a4c74f1b58ee7e5d00c5c91c8fcabe866b65a029a5"
+url = "https://github.com/grafana/gcx/releases/download/v1.12.0/gcx_1.12.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/grafana/gcx/releases/assets/895874564"
 provenance = "github-attestations"
