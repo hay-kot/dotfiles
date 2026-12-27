@@ -1,6 +1,6 @@
 # Personal-machine extras.
 [tools]
-"npm:@posthog/cli" = "latest"
+"npm:hog" = "latest"
 "forgejo:hay-kot/infra" = { version = "0.26.2", api_url = "https://gitea.kotel.app/api/v1", version_prefix = "ops/v" }
 
 [bootstrap.packages]

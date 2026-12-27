@@ -41,7 +41,7 @@ checksum = "sha256:9e43850234e6a91d6952cae0a2508caeb0940e1809561ccec2cdbc7043c29
 url = "https://gitea.kotel.app/hay-kot/infra/releases/download/ops%2Fv0.26.2/infra_Darwin_x86_64.tar.gz"
 url_api = "https://gitea.kotel.app/attachments/be57ee79-8a35-4682-a8b5-accbc9b6028a"
 
-[[tools."npm:@posthog/cli"]]
-version = "0.20.2"
-backend = "npm:@posthog/cli"
+[[tools."npm:hog"]]
+version = "1.3.4"
+backend = "npm:hog"
 specifiers = ["latest"]
