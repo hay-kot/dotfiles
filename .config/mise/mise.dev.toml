@@ -4,7 +4,7 @@
 # -------------------------------------------------------
 # Environments
 
-go = "1.27.4"
+go = "1.27.5"
 node = "26.15.0"
 bun = "latest"
 rust = { version = "latest", components = "rust-analyzer" }
