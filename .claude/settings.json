@@ -161,6 +161,9 @@
       "serverName": "claude.ai AllTrails"
     }
   ],
+  "enableArtifact": false,
+  "enableWorkflows": false,
+  "workflowKeywordTriggerEnabled": false,
   "statusLine": {
     "type": "command",
     "command": "claude-statusline"
@@ -174,7 +177,9 @@
     "cc-plugin-example-prompts@builtin": false,
     "cc-plugin-tips@builtin": false,
     "cc-plugin-verbs@builtin": false,
-    "cc-plugin-promos@builtin": false
+    "cc-plugin-promos@builtin": false,
+    "cc-plugin-buddy@builtin": false,
+    "cc-plugin-plan@builtin": false
   },
   "extraKnownMarketplaces": {
     "hay-kot-scaffold": {
@@ -184,10 +189,14 @@
       }
     }
   },
+  "spinnerTipsEnabled": false,
   "alwaysThinkingEnabled": true,
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "medium"
     }
   },
