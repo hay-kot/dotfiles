@@ -18,9 +18,11 @@
 "brew-cask:vorssaint" = "latest"
 "brew-cask:discord" = "latest"
 "brew-cask:home-assistant" = "latest"
+"brew-cask:daedlock/tap/hyperbox" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:pdf-expert" = "latest"
 "brew-cask:proton-drive" = "latest"
+"brew-cask:proton-mail-bridge" = "latest"
 "brew-cask:protonvpn" = "latest"
 "brew-cask:signal" = "latest"
 "brew-cask:tangency-labs/tap/solidcraft" = "latest"
@@ -28,6 +30,7 @@
 "brew-cask:zwift" = "latest"
 
 [bootstrap.brew.taps]
+"daedlock/tap" = "https://github.com/daedlock/homebrew-tap.git"
 "tangency-labs/tap" = "https://github.com/tangency-labs/homebrew-tap.git"
 
 # mise will not change the layout while any listed app is missing. Ktrlr.app
