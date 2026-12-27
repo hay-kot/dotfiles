@@ -20,7 +20,7 @@ sccache = "0.21.0"          # shared rust compile cache (~/.cargo/config.toml ru
 "npm:ts-node" = "latest"
 "npm:pnpm" = "latest"
 "npm:yarn" = "latest"
-"npm:@earendil-works/pi-coding-agent" = "1.8.0"
+"npm:@earendil-works/pi-coding-agent" = "1.10.0"
 
 # -------------------------------------------------------
 # Language servers (neovim enables them in lua/haykot/plugs/lsp.lua)
