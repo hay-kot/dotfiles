@@ -218,13 +218,14 @@ stderr_path = "~/Library/Logs/dirwatch-errors.log"
 # are installed by setup/brew-packages.sh and never appear in
 # [bootstrap.packages], so the declarative path would leave them behind.
 # uv tools are likewise undeclared -- mise manages uv itself, not what uv installs.
-description = "Upgrade this machine: declared packages and tools, Homebrew escape formulae, uv tools, then prune unused versions"
+description = "Upgrade this machine: declared packages and tools, unpinned repos, Homebrew escape formulae, uv tools, then prune unused versions"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 
 mise bootstrap packages upgrade --yes
 mise upgrade
+mise bootstrap repos update --yes --skip-dirty
 
 for formula in ${BREW_ESCAPE_FORMULAS:-}; do
   if brew list --formula "$formula" >/dev/null 2>&1; then

@@ -197,6 +197,32 @@ structured question UI. See [Pi extensions](docs/pi-extensions.md) for commands,
 limits, and checks. `setup/ai.sh` deploys the extension directory; run `/reload`
 in Pi to load changes.
 
+## ktrlr plugin collections
+
+Each Mac registers its ktrlr plugin collections once, by hand. ktrlr keeps the list in `~/.config/ktrlr/daemon.json`. Do this after the full `mise bootstrap --yes`, with ktrlr running and the iCloud `Ktrlr/plugins` folder synced.
+
+The first collection is the machine's own, so order matters. Run `ktrl plugin collection list` first. If ktrlr already made a default collection, take it out with `ktrl plugin collection remove <path>` before adding these.
+
+Personal:
+
+```sh
+plugins="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Ktrlr/plugins"
+ktrl plugin collection add "$plugins/personal"
+ktrl plugin collection add "$plugins/shared"
+ktrl plugin collection add ~/code/repos/ktrlr
+ktrl plugin collection add ~/code/ktrlr-plugins/recipinned
+```
+
+Grafana:
+
+```sh
+plugins="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Ktrlr/plugins"
+ktrl plugin collection add "$plugins/grafana"
+ktrl plugin collection add "$plugins/shared"
+```
+
+`dotsync` and `dotup` pull new commits into the `recipinned` clone.
+
 ## PR screenshots and recordings
 
 Agents attach screenshots and screen recordings to PRs with [pra](https://github.com/hay-kot/prassets), which uploads to a public R2 bucket and prints stable URLs. It is opt-in per repo, because anything uploaded is public.

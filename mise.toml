@@ -111,6 +111,12 @@ set -euo pipefail
 if ! git pull --autostash --ff-only; then
   echo "sync: git pull failed -- converging with the currently checked-out config" >&2
 fi
+# Fast-forwards checkouts without a pinned ref, such as ktrlr plugin
+# collections. Best-effort like the pull, and before bootstrap so its tasks
+# see the new commits.
+if ! mise bootstrap repos update --yes --skip-dirty; then
+  echo "sync: repos update failed -- converging with the current checkouts" >&2
+fi
 mise bootstrap --yes
 '''
 

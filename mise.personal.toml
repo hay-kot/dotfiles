@@ -49,6 +49,11 @@ apps = [
 # 3 days old to match minimum_release_age.
 [bootstrap.repos]
 "~/code/repos/nxnative" = { url = "https://github.com/seedds/nxnative.git", ref = "67495b458f15222589b4e957eafb99cc08de2b1e" }
+# The recipinned ktrlr plugin collection (README "ktrlr plugin collections"), kept apart
+# from the working checkout so ktrlr runs what is merged. No ref on purpose:
+# `repos update` (dotsync, dotup) fast-forwards the default branch, and only
+# leaves a pinned ref where it is.
+"~/code/ktrlr-plugins/recipinned" = { url = "git@github.com:hay-kot/recipinned.git" }
 
 # ---------------------------------------------------------
 # Tasks
