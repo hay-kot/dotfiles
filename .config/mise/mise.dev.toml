@@ -48,7 +48,7 @@ sccache = "0.21.0"          # shared rust compile cache (~/.cargo/config.toml ru
 
 # Go Tools
 "github:mvdan/gofumpt" = "v0.12.0"
-"github:golangci/golangci-lint" = "v2.15.0"
+"github:golangci/golangci-lint" = "v2.16.0"
 "github:magefile/mage" = "v1.17.2"
 "go:github.com/abice/go-enum" = "v0.9.5"
 "github:Zxilly/go-size-analyzer" = "v1.14.1"
