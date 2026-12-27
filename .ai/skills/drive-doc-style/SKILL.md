@@ -22,7 +22,7 @@ Markdown docs already render file trees (`ktrlr-tree`), call paths (`ktrlr-calls
 PR and issue cards (`ktrlr-forge`), charts (`ktrlr-chart`: time series, bar, line,
 histogram and stat tiles, with hover, a legend and a table view), mermaid
 diagrams, and `[[wikilinks]]`, and HTML docs render none of them (see
-`references/fences.md` in the `drive` skill). When those carry the doc, write
+`references/fences.md` in the `ktrlr-drive` skill). When those carry the doc, write
 markdown instead of HTML.
 
 **Charts.** When the numbers are the finding (a regression, a latency spike, a
@@ -43,7 +43,7 @@ series), drawn from the data in the page, never a screenshot of a dashboard.
 3. If a markdown doc with the same slug exists, keep it. The HTML is a rendered
    companion, so say which one is the source of truth in the doc's meta line.
 4. Save it under `.hive/` and open it with `ktrl drive show <path>`, as the
-   `drive` skill describes. The `mockups` skill has the snapshot helper
+   `ktrlr-drive` skill describes. The `mockups` skill has the snapshot helper
    for a visual check.
 
 ## Constraints from the Drive frame

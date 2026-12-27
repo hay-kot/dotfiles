@@ -13,7 +13,7 @@ allowed-tools: "Read,Write,Bash(git status:*),Bash(git log:*),Bash(git diff:*),B
 
 A doc the author reads before a review, or hands to a reviewer, so the change makes sense in one pass. It is local: it goes to Drive (`.hive/reviews/`) and nowhere else. Do not comment on, edit or open anything on GitHub.
 
-Read `references/template.md` first. It has the section order, what goes in each section, and a full example. Read the `drive` skill's `references/fences.md` before you write a fence.
+Read `references/template.md` first. It has the section order, what goes in each section, and a full example. Load the `ktrlr-drive` skill and read its `references/fences.md` before you write a fence.
 
 ## Steps
 

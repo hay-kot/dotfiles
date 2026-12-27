@@ -77,7 +77,8 @@ in them. Open Questions holds only what the user chose to defer.
 
 Link input docs in the body with `[[wikilinks]]` (`[[research/2026-11-20-auth-flow]]`).
 Show the tickets and PRs behind the design as a `ktrlr-forge` fence, fetched when you
-write. `~/.claude/skills/drive/references/fences.md` has
+write. Use a `mermaid` diagram for a user flow or the screens and states a design
+moves through. Load the `ktrlr-drive` skill first; its `references/fences.md` has
 the format.
 
 ````markdown

@@ -84,11 +84,12 @@ Keep it to the facts the planner needs -- usually under 300 lines. Every finding
 a `file:line` or URL. Leave out sections that have nothing in them. Write the TL;DR
 last.
 
-Use the Drive components in `~/.claude/skills/drive/references/fences.md`:
+Load the `ktrlr-drive` skill before you write the doc, and use its components:
 a `ktrlr-calls` fence for a call path or data flow (`at: file:line` on every call), a
-`ktrlr-tree` fence for where an area's code lives, a `ktrlr-forge` fence for related
-PRs and issues you found with `gh`, and `[[wikilinks]]` for other `.hive/` docs.
-Read the reference before the first fence.
+`ktrlr-tree` fence for where an area's code lives, a `mermaid` fence for how
+components or services connect, a `ktrlr-forge` fence for related PRs and issues you
+found with `gh`, and `[[wikilinks]]` for other `.hive/` docs. Read its
+`references/fences.md` before the first fence.
 
 ```markdown
 ---

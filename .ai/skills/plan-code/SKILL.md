@@ -69,11 +69,12 @@ Write to `.hive/plans/YYYY-MM-DD-description.md` using the template below.
   design from `/plan-design` exists, use its success criteria as input for what to
   verify; no one-to-one mapping is needed. Unit tests alone don't prove the change
   works -- include integration or e2e checks where the repo has them.
-- Use the Drive components in `~/.claude/skills/drive/references/fences.md`:
+- Load the `ktrlr-drive` skill before you write the plan, and use its components:
   `ktrlr-tree` for Layout, `ktrlr-calls` for a call path in Current State or
   Architecture, `ktrlr-forge` for linked issues and PRs, `mermaid` for component
-  graphs, and `[[wikilinks]]` for input docs. Read the reference before the first
-  fence; a body that does not validate renders as an error.
+  graphs and flows, and `[[wikilinks]]` for input docs. Read its
+  `references/fences.md` before the first fence; a body that does not validate
+  renders as an error.
 - Leave out sections that do not apply. A small change may need only Program
   Design, Layout, and Verification.
 - The plan has no open questions. Anything unresolved goes back to the user.

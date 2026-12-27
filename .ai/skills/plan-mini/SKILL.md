@@ -40,8 +40,9 @@ Run `~/.claude/skills/research/scripts/doc-meta.sh` for frontmatter values.
 
 Write to `.hive/plans/YYYY-MM-DD-short-description.md`. Keep it short. List the files
 in a `ktrlr-tree` fence, and start every `note` with a line reference (`line 42: ...`).
-`~/.claude/skills/drive/references/fences.md` has the format;
-read it before you write the fence. Where something is unknown, write
+Add a `mermaid` diagram when a flow or the links between components are easier to see
+than to read. Load the `ktrlr-drive` skill first; its `references/fences.md` has the
+format, so read it before you write a fence. Where something is unknown, write
 `[GAP: description]` rather than guessing. Code blocks show contracts only
 (signatures and types, bodies elided as `...`).
 

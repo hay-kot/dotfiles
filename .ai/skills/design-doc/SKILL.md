@@ -93,7 +93,7 @@ Assume readers work on the same codebase or a related codebase. They have genera
 
 - **Be brief.** Readers' time is valuable. Use only enough text to make each point clear and useful.
 - Use tables, bullet points, and lists to aid readability over prose paragraphs.
-- Use the Drive components in `~/.claude/skills/drive/references/fences.md` where they fit: `ktrlr-calls` for the current call path, `ktrlr-tree` for the files a proposal touches, `mermaid` for component graphs, `ktrlr-forge` for related issues and PRs.
+- Load the `ktrlr-drive` skill and use its components where they fit: `ktrlr-calls` for the current call path, `ktrlr-tree` for the files a proposal touches, `mermaid` for component graphs, `ktrlr-forge` for related issues and PRs.
 - Keep language direct and concise — no filler, no hedging.
 
 ## Section Guidelines

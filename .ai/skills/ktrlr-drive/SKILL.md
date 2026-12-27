@@ -1,10 +1,11 @@
 ---
-name: drive
+name: ktrlr-drive
 description: >
-  Save documents to the repo's Drive space (`.hive/`) and open them beside the ktrlr session. Use
-  when a result reads better rendered than as terminal text (tables, comparisons, reports,
-  diagrams, file trees, call paths, PR and issue cards), or when a skill saves a doc or mockup to
-  Drive.
+  Write markdown and HTML docs in the repo's Drive space (`.hive/`) with ktrlr's rendered
+  components: `ktrlr-tree` for changed files, `ktrlr-calls` for call paths, `ktrlr-forge` for PR
+  and issue cards, `ktrlr-chart` for numbers, `mermaid` for graphs, and `[[wikilinks]]`. Use
+  before writing or editing any file under `.hive/` (plans, research, designs, reviews, reports),
+  and to open a doc beside the ktrlr session with `ktrl drive show`.
 ---
 
 # Drive
@@ -25,20 +26,20 @@ run `find .hive/ -type f` (keep the trailing slash) to list documents.
 
 ## Markdown components
 
-Markdown docs render these as components in ktrlr's Drive reader:
+Markdown docs render these fences as components in ktrlr's Drive reader. When a doc holds one of
+these kinds of content, use the fence, not a bullet list or a table:
 
-- `ktrlr-tree` fence: a file tree from a flat list of paths, with added, modified, deleted, or
-  renamed status and a note per file.
-- `ktrlr-calls` fence: a call tree. The reader selects a row to read its explanation.
-- `ktrlr-forge` fence: static PR and issue cards. Fetch the data when you write the doc.
-- `ktrlr-chart` fence: a line chart of data written into the block (ktrlr runs no query), with
-  optional buttons that link to the source.
-- `[[wikilinks]]`: links to other docs in the same space, by path or file name.
-- `mermaid` fence: diagrams. Use `flowchart LR` for dependency graphs.
-- `ktrlr-chart` and `glossary` fences: numbers and defined terms. Their keys are in the
-  `ktrlr-render` skill, not here.
+- Files a change adds, changes, or deletes: `ktrlr-tree` fence, with a status and a note per file.
+- How a call or request moves through the code: `ktrlr-calls` fence. The reader selects a row
+  to read its explanation.
+- Related PRs and issues: `ktrlr-forge` fence, static cards. Fetch the data when you write the doc.
+- Numbers (metrics, benchmarks, counts): `ktrlr-chart` fence, with the data written into the
+  block (ktrlr runs no query).
+- Components and how they depend on each other: `mermaid` fence with `flowchart LR`.
+- Another Drive doc: `[[wikilinks]]`, by path or file name.
+- Words used in a specific sense: `glossary` fence. Its keys are in the `ktrlr-render` skill.
 
-Read `references/fences.md` (in this skill's directory) before you write one. It has the
+Read `references/fences.md` (in this skill's directory) before you write a fence. It has the
 YAML keys, the required fields, and where each one renders. A body that does not validate shows
 as an error above the raw YAML. Outside ktrlr (GitHub, terminal, TUI) the fences show as YAML
 code blocks and wikilinks as plain text, so never put them in a PR or issue body. HTML docs do
