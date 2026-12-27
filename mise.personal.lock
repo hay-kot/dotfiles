@@ -42,6 +42,6 @@ url = "https://gitea.kotel.app/hay-kot/infra/releases/download/ops%2Fv0.26.2/inf
 url_api = "https://gitea.kotel.app/attachments/be57ee79-8a35-4682-a8b5-accbc9b6028a"
 
 [[tools."npm:@posthog/cli"]]
-version = "0.20.2"
+version = "0.20.3"
 backend = "npm:@posthog/cli"
 specifiers = ["latest"]
