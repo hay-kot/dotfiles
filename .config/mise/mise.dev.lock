@@ -3,14 +3,15 @@
 lockfile_version = 3
 
 [[tools."aqua:LuaLS/lua-language-server"]]
-version = "3.19.2"
+version = "3.19.4"
 backend = "aqua:LuaLS/lua-language-server"
-specifiers = ["3.19.2"]
+specifiers = ["3.19.4"]
 
 [tools."aqua:LuaLS/lua-language-server"."platforms.macos-arm64"]
-checksum = "sha256:79149584320a23bd5fcd5bc31f47a1975acd8a4560a0e89036bb1016fa61687f"
-url = "https://github.com/LuaLS/lua-language-server/releases/download/3.19.2/lua-language-server-3.19.2-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/LuaLS/lua-language-server/releases/assets/635852571"
+checksum = "sha256:989887857042ee424e0685f2c75cf0081e4e939a56ffcbac4b4a393988066993"
+checksum_source = "mise-versions"
+url = "https://github.com/LuaLS/lua-language-server/releases/download/3.19.4/lua-language-server-3.19.4-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/LuaLS/lua-language-server/releases/assets/873947525"
 
 [[tools."aqua:nametake/golangci-lint-langserver"]]
 version = "0.0.12"

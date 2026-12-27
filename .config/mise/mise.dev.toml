@@ -25,7 +25,7 @@ sccache = "0.21.0"          # shared rust compile cache (~/.cargo/config.toml ru
 # -------------------------------------------------------
 # Language servers (neovim enables them in lua/haykot/plugs/lsp.lua)
 
-"aqua:LuaLS/lua-language-server" = "3.19.2"
+"aqua:LuaLS/lua-language-server" = "3.19.4"
 "aqua:nametake/golangci-lint-langserver" = "0.0.12"
 "npm:pyright" = "1.1.414"
 "npm:bash-language-server" = "5.8.1"
