@@ -100,6 +100,19 @@ function M.on_highlights(hl, colors)
   hl.CurSearch = hl.IncSearch
   hl.PmenuSel = { bg = c.hover }
   hl.WinSeparator = { fg = c.border, bold = true }
+  -- Config keys default to bright_green, too close to the green of string
+  -- values. Scoped to config languages so code keeps its property color.
+  for _, group in ipairs({
+    "@property.yaml",
+    "@property.toml",
+    "@property.json",
+    "@property.ini",
+    "@variable.member.hcl",
+    "@variable.member.terraform",
+    "dosIniLabel",
+  }) do
+    hl[group] = { fg = colors.blue }
+  end
 end
 
 function M.setup()
