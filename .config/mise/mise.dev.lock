@@ -24,14 +24,14 @@ url = "https://github.com/nametake/golangci-lint-langserver/releases/download/v0
 url_api = "https://api.github.com/repos/nametake/golangci-lint-langserver/releases/assets/360564693"
 
 [[tools.bun]]
-version = "1.4.5"
+version = "1.5.0"
 backend = "core:bun"
 specifiers = ["latest"]
 
 [tools.bun."platforms.macos-arm64"]
-checksum = "sha256:b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766782467"
+checksum = "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532"
 
 [[tools."cargo:sleek"]]
 version = "0.5.0"
@@ -433,7 +433,7 @@ backend = "npm:eslint"
 specifiers = ["latest"]
 
 [[tools."npm:pnpm"]]
-version = "12.30.1"
+version = "12.31.0"
 backend = "npm:pnpm"
 specifiers = ["latest"]
 
@@ -453,7 +453,7 @@ backend = "npm:ts-node"
 specifiers = ["latest"]
 
 [[tools."npm:typescript"]]
-version = "7.0.2"
+version = "7.1.2"
 backend = "npm:typescript"
 specifiers = ["latest"]
 
@@ -483,7 +483,7 @@ backend = "npm:yarn"
 specifiers = ["latest"]
 
 [[tools.rust]]
-version = "1.100.1"
+version = "1.101.0"
 backend = "core:rust"
 specifiers = ["latest"]
 
