@@ -199,11 +199,12 @@ run_at_load = true
 # Runs through the mise shim so the agent follows the version pinned in
 # .config/mise/mise.dev.toml; `dirwatch install` instead copies a binary that
 # mise upgrades never touch. The watcher scripts need Homebrew's `magick`.
+# dirwatch exits 0 on SIGTERM, so keep_alive_on_failure would leave it stopped.
 [bootstrap.macos.launchd.agents.dirwatch]
 program = "~/.local/share/mise/shims/dirwatch"
 args = ["watch"]
 run_at_load = true
-keep_alive_on_failure = true
+keep_alive = true
 process_type = "Background"
 working_directory = "~"
 environment = { HOME = "{{ env.HOME }}", PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" }

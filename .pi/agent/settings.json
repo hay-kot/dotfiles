@@ -25,7 +25,7 @@
     "anthropicExtraUsage": false
   },
   "editorPaddingX": 1,
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "quietStartup": true,
   "collapseChangelog": true,
   "terminal": {
