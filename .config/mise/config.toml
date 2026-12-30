@@ -7,6 +7,12 @@ idiomatic_version_file_enable_tools = ["python"]
 experimental = true
 lockfile = true
 
+# A project can set its own npm.package_manager, and mise applies it to the
+# global npm tools too. With auto-install, any `mise run` in such a project
+# rewrites the global lockfiles for that package manager, and mise then fails
+# everywhere else. Run `mise install` for missing tools.
+auto_install = false
+
 npm.package_manager = "bun"
 
 # git-lfs stays on Homebrew. A mise-managed git-lfs mints a global shim that
