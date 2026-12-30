@@ -413,9 +413,9 @@ backend = "npm:@earendil-works/pi-coding-agent"
 specifiers = ["1.10.0"]
 
 [[tools."npm:@opencode/browse"]]
-version = "0.5.1"
+version = "0.5.2"
 backend = "npm:@opencode/browse"
-specifiers = ["0.5.1"]
+specifiers = ["0.5.2"]
 
 [[tools."npm:@vue/language-server"]]
 version = "3.4.1"
