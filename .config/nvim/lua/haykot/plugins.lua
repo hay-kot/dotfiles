@@ -25,14 +25,6 @@ require("lazy").setup({
   -- Base Plugins
   "nvim-lua/plenary.nvim", -- Useful lua functions used by lots of plugins
   {
-    "folke/tokyonight.nvim",
-    lazy = false,
-    priority = 1000,
-    config = function()
-      require("haykot.hive").setup()
-    end,
-  },
-  {
     "colonyops/diff-review",
     dir = use_local and local_path or nil,
     name = "diff-review.nvim",
@@ -210,8 +202,6 @@ require("lazy").setup({
           })
 
           -- Change breakpoint icons
-          vim.api.nvim_set_hl(0, "DapBreak", { fg = "#e51400" })
-          vim.api.nvim_set_hl(0, "DapStop", { fg = "#ffcc00" })
           local breakpoint_icons = {
             Breakpoint = "●",
             BreakpointCondition = "⊜",

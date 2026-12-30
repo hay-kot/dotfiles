@@ -4,10 +4,6 @@ vim.api.nvim_create_user_command("FinderReveal", function()
   vim.fn.system(cmd)
 end, { range = false, nargs = 0, desc = "Reveal the current file in Finder" })
 
-vim.api.nvim_create_user_command("ThemeTokyonight", function()
-  vim.cmd("colorscheme tokyonight")
-end, { range = false, nargs = 0, desc = "Set the color scheme to tokyonight" })
-
 vim.api.nvim_create_user_command("TrimTrailingWhitespace", function()
   local line_count = vim.api.nvim_buf_line_count(0)
 

@@ -64,6 +64,10 @@ run = """
 stylua --config-path="./.config/nvim/stylua.toml" ./.config/nvim/
 """
 
+[tasks."nvim:test"]
+description = "Test that the neovim ktrlr theme keeps keys, strings and values apart"
+run = "nvim --clean --headless -l tests/nvim/theme.lua"
+
 [tasks."pi:test"]
 description = "Test local Pi extensions against the installed Pi runtime"
 run = "node --test --test-timeout=10000 tests/pi/*.test.mjs"

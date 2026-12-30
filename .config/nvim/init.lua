@@ -17,5 +17,6 @@ if infra_server == "true" then
   return
 end
 
+vim.cmd.colorscheme("ktrlr")
 require("haykot.plugins")
 require("haykot.project-setup").setup()
