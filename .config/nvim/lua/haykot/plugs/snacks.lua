@@ -23,6 +23,7 @@ return {
       configure = true,
     },
     picker = {
+      prompt = "› ",
       sources = {
         explorer = {
           hidden = true,
