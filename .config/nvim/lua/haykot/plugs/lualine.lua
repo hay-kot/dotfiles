@@ -35,7 +35,7 @@ return {
         always_visible = true, -- Show diagnostics even if there are none.
       }
       require("lualine").setup({
-        options = { theme = "ktrlr" },
+        options = { theme = "auto" },
         sections = {
           lualine_a = { "branch" },
           lualine_b = { { "filename", path = 1 } },

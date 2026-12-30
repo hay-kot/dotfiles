@@ -24,6 +24,8 @@ local use_local = vim.uv.fs_stat(local_path) ~= nil
 require("lazy").setup({
   -- Base Plugins
   "nvim-lua/plenary.nvim", -- Useful lua functions used by lots of plugins
+  -- ktrlr is the default theme; lazy.nvim loads this on :colorscheme tokyonight.
+  { "folke/tokyonight.nvim", lazy = true },
   {
     "colonyops/diff-review",
     dir = use_local and local_path or nil,
