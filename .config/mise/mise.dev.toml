@@ -70,7 +70,7 @@ sccache = "0.21.0"          # shared rust compile cache (~/.cargo/config.toml ru
 "go:github.com/google/go-jsonnet/cmd/jsonnetfmt" = "v0.22.0"
 
 # Drives the real browser; agents load it through the active-browse skill
-"npm:@opencode/browse" = "0.5.1"
+"npm:@opencode/browse" = "0.5.2"
 
 # AI Planning Tools
 "github:backnotprop/plannotator" = { version = "v0.29.48", matching = "plannotator-" }
