@@ -159,6 +159,9 @@
     },
     {
       "serverName": "claude.ai AllTrails"
+    },
+    {
+      "serverName": "claude.ai Recipinned"
     }
   ],
   "enableArtifact": false,
