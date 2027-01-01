@@ -418,9 +418,9 @@ backend = "npm:@opencode/browse"
 specifiers = ["0.5.2"]
 
 [[tools."npm:@vue/language-server"]]
-version = "3.4.1"
+version = "3.4.4"
 backend = "npm:@vue/language-server"
-specifiers = ["3.4.1"]
+specifiers = ["3.4.4"]
 
 [[tools."npm:bash-language-server"]]
 version = "5.8.1"
