@@ -274,15 +274,15 @@ url = "https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-aarch64-app
 url_api = "https://api.github.com/repos/sxyazi/yazi/releases/assets/539261410"
 
 [[tools."github:thomasschafer/scooter"]]
-version = "0.10.0"
+version = "0.11.0"
 backend = "github:thomasschafer/scooter"
-specifiers = ["v0.10.0"]
+specifiers = ["v0.11.0"]
 
 [tools."github:thomasschafer/scooter"."platforms.macos-arm64"]
-checksum = "sha256:8903344ce77558b9cd1f75a4971f525df1585b1e53916fba015010f729ec1a87"
+checksum = "sha256:f9767c3f87cb2bd8eba52ca79803e0c961480ad84df21fdec7ec109f2ce1af8c"
 checksum_source = "mise-versions"
-url = "https://github.com/thomasschafer/scooter/releases/download/v0.10.0/scooter-v0.10.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/thomasschafer/scooter/releases/assets/629668979"
+url = "https://github.com/thomasschafer/scooter/releases/download/v0.11.0/scooter-v0.11.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/thomasschafer/scooter/releases/assets/922541611"
 
 [[tools.go]]
 version = "1.27.5"
