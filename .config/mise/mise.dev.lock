@@ -491,15 +491,15 @@ specifiers = ["latest"]
 components = "rust-analyzer"
 
 [[tools.sccache]]
-version = "0.21.0"
+version = "0.23.0"
 backend = "aqua:mozilla/sccache"
-specifiers = ["0.21.0"]
+specifiers = ["0.23.0"]
 
 [tools.sccache."platforms.macos-arm64"]
-checksum = "sha256:64d017986906adbec6cadbae46d3c43ede9ce9a330c5a79fc4f00aaa80abecb1"
+checksum = "sha256:7fb58b9f629842d2922912ba81ef27b06c41f32e2b5b44db389b4a98da55753b"
 checksum_source = "mise-versions"
-url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/mozilla/sccache/releases/assets/834439465"
+url = "https://github.com/mozilla/sccache/releases/download/v0.23.0/sccache-v0.23.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/mozilla/sccache/releases/assets/930061164"
 
 [[tools.uv]]
 version = "0.14.0"
