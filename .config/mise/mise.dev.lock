@@ -52,14 +52,14 @@ url = "https://gitea.com/gitea/tea/releases/download/v0.15.1/tea-0.15.1-darwin-a
 url_api = "https://gitea.com/attachments/45cb8f72-9326-4079-a9de-e598ed89a03a"
 
 [[tools."github:Zxilly/go-size-analyzer"]]
-version = "1.14.1"
+version = "1.16.0"
 backend = "github:Zxilly/go-size-analyzer"
-specifiers = ["v1.14.1"]
+specifiers = ["v1.16.0"]
 
 [tools."github:Zxilly/go-size-analyzer"."platforms.macos-arm64"]
-checksum = "sha256:032dd6709db2e082e0792a9ca03044fc9c2fa1062dfa42d09e1d366a59eb9c59"
-url = "https://github.com/Zxilly/go-size-analyzer/releases/download/v1.14.1/go-size-analyzer_1.14.1_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/Zxilly/go-size-analyzer/releases/assets/592875871"
+checksum = "sha256:a2f01890ad5d8cc7076b65694ef1b44bd7b5ccd4e7dc5d4f4effff21ad56b2a5"
+url = "https://github.com/Zxilly/go-size-analyzer/releases/download/v1.16.0/go-size-analyzer_1.16.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/Zxilly/go-size-analyzer/releases/assets/935658074"
 provenance = "github-attestations"
 
 [[tools."github:agavra/tuicr"]]
