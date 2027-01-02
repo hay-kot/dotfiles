@@ -85,17 +85,17 @@ url = "https://github.com/amir20/dtop/releases/download/v0.11.5/dtop-aarch64-app
 url_api = "https://api.github.com/repos/amir20/dtop/releases/assets/936104251"
 
 [[tools."github:backnotprop/plannotator"]]
-version = "0.29.53"
+version = "0.29.56"
 backend = "github:backnotprop/plannotator"
-specifiers = ["v0.29.53"]
+specifiers = ["v0.29.56"]
 
 [tools."github:backnotprop/plannotator".options]
 matching = "plannotator-"
 
 [tools."github:backnotprop/plannotator"."platforms.macos-arm64"]
-checksum = "sha256:ceeef1a75cba6b3cef342d2786e21b2bc312e71a79a7040ec6159a0a89c42734"
-url = "https://github.com/backnotprop/plannotator/releases/download/v0.29.53/plannotator-darwin-arm64.tar.xz"
-url_api = "https://api.github.com/repos/backnotprop/plannotator/releases/assets/932054550"
+checksum = "sha256:ba688cd720cbfb7dbe43ccbb1616a805d8dc2e01e3d6e9fa4f4fd08a27b27cc3"
+url = "https://github.com/backnotprop/plannotator/releases/download/v0.29.56/plannotator-darwin-arm64.tar.xz"
+url_api = "https://api.github.com/repos/backnotprop/plannotator/releases/assets/944532169"
 provenance = "github-attestations"
 
 [[tools."github:caarlos0/svu"]]
