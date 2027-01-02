@@ -73,7 +73,7 @@ sccache = "0.23.0"          # shared rust compile cache (~/.cargo/config.toml ru
 "npm:@opencode/browse" = "0.5.2"
 
 # AI Planning Tools
-"github:backnotprop/plannotator" = { version = "v0.29.53", matching = "plannotator-" }
+"github:backnotprop/plannotator" = { version = "v0.29.56", matching = "plannotator-" }
 
 # Personal Go Tools
 "go:github.com/hay-kot/mdparse" = "v0.1.1"
